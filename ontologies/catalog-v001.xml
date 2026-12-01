@@ -30,7 +30,7 @@
         <uri name="https://cyberterrain.org/ns/frameworks/dhcp" uri="extensions/dhcp.ttl"/>
         <uri name="https://cyberterrain.org/ns/frameworks/dhcp/0.1.0" uri="extensions/dhcp.ttl"/>
         <uri name="https://cyberterrain.org/ns/frameworks/dns" uri="extensions/dns.ttl"/>
-        <uri name="https://cyberterrain.org/ns/frameworks/dns/0.1.0" uri="extensions/dns.ttl"/>
+        <uri name="https://cyberterrain.org/ns/frameworks/dns/0.2.0" uri="extensions/dns.ttl"/>
         <uri name="https://cyberterrain.org/ns/frameworks/email" uri="extensions/email.ttl"/>
         <uri name="https://cyberterrain.org/ns/frameworks/email/0.1.0" uri="extensions/email.ttl"/>
         <uri name="https://cyberterrain.org/ns/frameworks/emb3d" uri="frameworks/emb3d.ttl"/>

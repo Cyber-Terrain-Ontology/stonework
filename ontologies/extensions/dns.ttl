@@ -13,8 +13,8 @@
 	rdfs:label "DNS Framework Ontology"@en ;
 	rdfs:comment "Describes elements within the DNS system."@en ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/frameworks/dns/0.1.0> ;
-	owl:versionInfo "0.1.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/frameworks/dns/0.2.0> ;
+	owl:versionInfo "0.2.0" ;
 	.
 
 dns:A
@@ -300,12 +300,22 @@ dns:queryRecordOf
 	rdfs:range dns:Query ;
 	.
 
+dns:receivedFrom
+	a owl:ObjectProperty ;
+	rdfs:label "dns:receivedFrom"@en ;
+	rdfs:comment "the IP address this resolver query came from."@en ;
+	rdfs:domain dns:Query ;
+	rdfs:range stonework:IPAddress ;
+	.
+
 dns:recievedFrom
 	a owl:ObjectProperty ;
 	rdfs:label "dns:recievedFrom"@en ;
 	rdfs:comment "the IP address this resolver query came from."@en ;
 	rdfs:domain dns:Query ;
 	rdfs:range stonework:IPAddress ;
+	owl:deprecated "true"^^xsd:boolean ;
+	skos:scopeNote "Deprecated: misspelled; use dns:receivedFrom."@en ;
 	.
 
 dns:registeredDomain

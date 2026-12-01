@@ -1,5 +1,17 @@
 # Changelog
 
+## DNS module 0.2.0: `dns:receivedFrom` spelled correctly
+
+The DNS module's property for the IP address a resolver query came from was spelled `dns:recievedFrom`. It is now `dns:receivedFrom`.
+
+### Added
+
+- `dns:receivedFrom` (`dns:Query` → `stonework:IPAddress`), the same property spelled correctly.
+
+### Deprecated
+
+- `dns:recievedFrom` is kept, with `owl:deprecated` and a scope note pointing to `dns:receivedFrom`, so data already written with it still reads. New data should use `dns:receivedFrom`.
+
 ## STIX module 0.4.1: STONES' serialization-fidelity terms are not mapped
 
 STONES 0.3.0 adds terms that let a STIX document be regenerated exactly from its triples: list order (`stones:ListOrder`, `stones:ListItem` and their properties) and the properties STONES doesn't model, kept verbatim (`stones:unmodeledProperties`). They describe how the document was written, not the cyber domain, so this module leaves them unaligned, as it already does STIX Bundle.
