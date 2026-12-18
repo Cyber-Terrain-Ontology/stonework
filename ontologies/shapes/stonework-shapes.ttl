@@ -702,6 +702,17 @@ stonework:LikelihoodScoreShape
 	sh:targetSubjectsOf stonework:likelihoodScore ;
 	.
 
+stonework:LoadOutcomeShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:LoadOutcome ;
+		sh:maxCount "1"^^xsd:integer ;
+		sh:message "A load has at most one outcome, and it is a LoadOutcome."@en ;
+		sh:path stonework:hasLoadOutcome ;
+	] ;
+	sh:targetSubjectsOf stonework:hasLoadOutcome ;
+	.
+
 stonework:LongitudeShape
 	a sh:NodeShape ;
 	sh:property [
@@ -1144,6 +1155,16 @@ stonework:SightingShape
 	sh:targetClass stonework:Sighting ;
 	.
 
+stonework:SourceReleaseShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:datatype xsd:string ;
+		sh:message "sourceRelease is a plain string."@en ;
+		sh:path stonework:sourceRelease ;
+	] ;
+	sh:targetSubjectsOf stonework:sourceRelease ;
+	.
+
 stonework:SplitKindShape
 	a sh:NodeShape ;
 	sh:property [
@@ -1188,6 +1209,66 @@ stonework:SuppliedByShape
 		sh:path stonework:suppliedBy ;
 	] ;
 	sh:targetSubjectsOf stonework:suppliedBy ;
+	.
+
+stonework:TechniqueMappingShape
+	a sh:NodeShape ;
+	sh:property
+		[
+			sh:class stonework:AttackPattern ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "A TechniqueMapping maps to exactly one AttackPattern (stonework:assertionObject)."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:path stonework:assertionObject ;
+		] ,
+		[
+			sh:class stonework:MappingRole ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "A TechniqueMapping has exactly one role, a MappingRole."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:path stonework:hasMappingRole ;
+		] ,
+		[
+			sh:class stonework:Provenance ;
+			sh:message "A TechniqueMapping says who claims it (stonework:hasProvenance)."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:path stonework:hasProvenance ;
+		] ,
+		[
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "A TechniqueMapping is about exactly one Vulnerability or Weakness (stonework:assertionSubject)."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:or (
+				[
+					sh:class stonework:Vulnerability ;
+				]
+				[
+					sh:class stonework:Weakness ;
+				]
+			) ;
+			sh:path stonework:assertionSubject ;
+		] ,
+		[
+			sh:path [
+				sh:inversePath stonework:opinionOf ;
+			] ;
+			sh:property
+				[
+					sh:class stonework:Agent ;
+					sh:message "An Opinion of a TechniqueMapping names its author (stonework:createdBy)."@en ;
+					sh:minCount "1"^^xsd:integer ;
+					sh:path stonework:createdBy ;
+				] ,
+				[
+					sh:class stonework:Provenance ;
+					sh:message "An Opinion of a TechniqueMapping says what it rests on (stonework:hasProvenance)."@en ;
+					sh:minCount "1"^^xsd:integer ;
+					sh:path stonework:hasProvenance ;
+				]
+				;
+		]
+		;
+	sh:targetClass stonework:TechniqueMapping ;
 	.
 
 stonework:TransitionShape
