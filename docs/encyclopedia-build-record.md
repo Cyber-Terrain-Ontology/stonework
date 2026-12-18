@@ -49,7 +49,7 @@ the sources, so it gets its own record. `planVersion` changes when the steps do.
 
 | Term | | Meaning |
 |---|---|---|
-| `hasInput` | existing | The Feed it read. |
+| `hasInput` | existing | The Feed it read. The re-materialize lists every Feed it drew on. |
 | `startedAtTime`, `endedAtTime` | existing | When. |
 | `performedBy` | existing | The organization that runs the Encyclopedia. |
 | `stonework:sourceRelease` | CyberActivity → string (new) | The release the Step found: a version (`v20.1`, `5.0`), a commit, or a content hash, as the source identifies its releases. |
@@ -57,7 +57,8 @@ the sources, so it gets its own record. `planVersion` changes when the steps do.
 
 **`LoadOutcome`** scheme (in `categories.ttl`):
 
-- *loaded*: the source had something new, and it was loaded;
+- *loaded*: the Step had something new to bring in, and did: a source's new release was
+  loaded, or the cross-dataset links were rebuilt;
 - *already current*: the source had nothing newer than what was loaded before;
 - *refused*: the source changed in a way the transform hasn't been checked against (a new
   schema or specification version), so the data was left as it was;
@@ -95,6 +96,11 @@ STONEWORK's habit of saying so (as `Plan` does with `prov:Plan`):
   separate change. `hasLoadOutcome` has no PROV or DCAT counterpart: PROV records that an
   activity used an entity, not whether the attempt succeeded.
 
+**Why the re-materialize has no outcome of its own.** The outcome says how a Step went, and
+`correspondsToStep` already says which Step it was. An outcome such as *rematerialized*
+would say the second thing again, and would leave no way to tell a rebuild that worked from
+one that failed without more outcomes to match.
+
 **Why a scheme, not a `Deviation`.** A refused load is the plan working as designed: the
 step that checks the source's version is part of the plan. A `Deviation` is a departure
 from the plan, found afterwards.
@@ -117,7 +123,7 @@ ex:feed-attack
     a stonework:Feed ;
     skos:prefLabel "MITRE ATT&CK Enterprise (STIX 2.1)"@en ;
     stonework:url "https://github.com/mitre-attack/attack-stix-data"^^xsd:anyURI ;
-    stonework:updateFrequency "twice a year, with minor releases between"@en .
+    stonework:updateFrequency "twice a year, with minor releases between" .
 
 ex:run-2026-11-16
     a stonework:Process ;
@@ -149,7 +155,8 @@ And the query a citation runs, for one Feed:
 
 ```sparql
 SELECT ?release ?asOf WHERE {
-  ?step stonework:hasInput ex:feed-attack ;
+  ?step stonework:correspondsToStep ex:step-attack ;
+        stonework:hasInput ex:feed-attack ;
         stonework:hasLoadOutcome ?o ;
         stonework:endedAtTime ?asOf .
   OPTIONAL { ?step stonework:sourceRelease ?release }
@@ -159,8 +166,11 @@ ORDER BY DESC(?asOf) LIMIT 1
 ```
 
 Note that the KEV step on 2026-11-16 has no `sourceRelease`: the catalog couldn't be read,
-so the night can't say which release it would have found. The re-materialize's Step has
-no Feed and no release; its outcome and time are what matter.
+so the night can't say which release it would have found. The re-materialize's Step lists
+every Feed it drew on with `hasInput`, but has no `sourceRelease` of its own: it reads what
+the other Steps loaded, and their records say which releases those were. Because it shares
+those Feeds, the query above names the source's own Step with `correspondsToStep`; without
+that it could return the re-materialize's time.
 
 ## Questions for discussion
 
