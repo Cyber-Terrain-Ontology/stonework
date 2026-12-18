@@ -127,8 +127,8 @@ labels in other languages. The proposal:
 6. **Severity of what.** An alert's severity (how urgent the vendor thinks it is), a
    vulnerability's (technical severity) and an incident's (assessed impact) are different
    things. They share the scale so they can be compared, and each keeps its own property:
-   `hasAlertSeverity` here; the vulnerability and incident properties come when the existing
-   strings are replaced (question 8).
+   `hasAlertSeverity` here; the vulnerability and incident properties are added beside the
+   existing strings, which stay (question 8).
 
 **How it differs from its neighbours:**
 
