@@ -14,8 +14,8 @@
 	dcterms:description "A semantic threat ontology and research framework that serves as the ground-truth model for cyber threat intelligence in the CyberTerrain ecosystem. It provides an extensible foundation for modeling cyber threat intelligence concepts, objects, relationships, workflows, and knowledge, and aligns with established CTI framework ontologies — including STONES (STIX 2.1), ATT&CK, CAPEC, CWE, CVE, and CPE — as authoritative reference vocabularies rather than ontologies it imports and extends." ;
 	dcterms:license <https://opensource.org/licenses/MIT> ;
 	dcterms:title "STONEWORK — Semantic Threat Ontology and Research Framework"@en ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.20.1> ;
-	owl:versionInfo "0.20.1" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.21.0> ;
+	owl:versionInfo "0.21.0" ;
 	.
 
 stonework:AIAgent
@@ -1191,6 +1191,14 @@ stonework:Technique
 	skos:definition "A reusable, prescribed method for achieving an objective, which may be instantiated as a concrete execution by an actor or system." ;
 	skos:prefLabel "Technique" ;
 	skos:scopeNote "A method specification, not a plan: a Technique describes an approach ('access credential material in LSASS process memory') without prescribing an ordered, branched sequence of steps. Concrete step structure appears one level down, in a stonework:Procedure that realizes the Technique, or in a stonework:Playbook / stonework:OperationPlan that orchestrates several. An execution links to the Technique it performs directly with stonework:executionOf — no Procedure, Plan, or Step is required for the lightweight case. Technique is intentionally not a subclass of stones:AttackPattern: attack patterns such as CAPEC are abstract taxonomy entries, while Techniques are operationalized methods closer to execution. See stonework:CyberTechnique, stonework:AttackTechnique, stonework:DefendTechnique, and docs/technique-modeling.md." ;
+	.
+
+stonework:TechniqueMapping
+	a owl:Class ;
+	rdfs:subClassOf stonework:QualifiedAssertion ;
+	skos:definition "A source's claim that a technique is used with a vulnerability, or with a kind of weakness, in a given role."@en ;
+	skos:prefLabel "Technique Mapping"@en ;
+	skos:scopeNote "The assertionSubject is a Vulnerability or a Weakness; the assertionObject is any AttackPattern; stonework:hasMappingRole gives the role; assertionRelationType keeps the source's own name for it. Provenance is required by the core shapes, because mappings from different sources must stay apart: there is no direct shortcut property. Agreement or disagreement with a mapping is a stonework:Opinion of it, with its author (stonework:createdBy) and what it rests on (stonework:hasProvenance), not a second copy. A source that gives no role is recorded as a plain QualifiedAssertion."@en ;
 	.
 
 stonework:Threat
@@ -5310,6 +5318,16 @@ stonework:signedWith
 	rdfs:range stonework:Certificate ;
 	skos:definition "A File is code-signed with this Certificate. Supports trust chain analysis, publisher attribution of binaries, and detection of certificate abuse or misuse."@en ;
 	skos:prefLabel "signedWith"@en ;
+	.
+
+stonework:sourceRelease
+	a owl:DatatypeProperty ;
+	rdfs:domain stonework:CyberActivity ;
+	rdfs:range xsd:string ;
+	rdfs:seeAlso <http://www.w3.org/ns/dcat#version> ;
+	skos:definition "The release of a source that an activity found when it read it: a version, a commit, or a content hash, as the source identifies its releases."@en ;
+	skos:prefLabel "sourceRelease"@en ;
+	skos:scopeNote "The source itself is the activity's stonework:hasInput. Not a sub-property of dcat:version, which describes the release itself ('ATT&CK v20.1 has version v20.1'); sourceRelease describes the activity that read it ('the night's ATT&CK load found v20.1')."@en ;
 	.
 
 stonework:spawns

@@ -1,7 +1,7 @@
 # Design: the CTI Encyclopedia's build record
 
-*Proposed 2026-11-16. Proposal 30 (28 is `competesWith`; 29 is held for the compound
-consistency checks raised on #121). Not in the ontology yet.*
+*Proposed 2026-11-16 as proposal 30; the terms are in the ontology since 0.21.0. The
+Encyclopedia's nightly update doesn't write these records yet.*
 
 ## The gap
 
@@ -172,17 +172,15 @@ the other Steps loaded, and their records say which releases those were. Because
 those Feeds, the query above names the source's own Step with `correspondsToStep`; without
 that it could return the re-materialize's time.
 
-## Questions for discussion
+## Decisions
 
-1. **`sourceRelease`'s domain:** `CyberActivity` (any activity that read a source), or only
-   the Steps of a load? Wider is simpler; narrower says more.
-2. **Feed and named graph:** should a Feed say which named graph holds its data, so a
-   citation can be built in one query, or does that mapping belong to whoever serves the
-   graph? Named graphs aren't STONEWORK things today.
-3. **The re-materialize's inputs:** list the Feeds it read (`hasInput` each), or leave it
-   to be understood as reading everything loaded that night?
-4. **Released or not:** should the plan, Feeds and records be part of the Encyclopedia's
-   public graphs, or kept for the operator only, with citations served from them?
+1. **`sourceRelease`'s domain:** `CyberActivity`. An investigation step that reads a source
+   can say which release it read, too.
+2. **Feed and named graph:** a Feed doesn't name its graph. That mapping belongs to whoever
+   serves the graph.
+3. **The re-materialize's inputs:** listed, one `hasInput` for each Feed it drew on.
+4. **Released:** yes. The plan, Feeds and records go in the Encyclopedia's public graphs,
+   refused and failed loads included, so a reader can check a citation.
 
 ## Release
 

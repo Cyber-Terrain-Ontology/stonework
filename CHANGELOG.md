@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.21.0 (core), categories 0.8.0: technique mappings and load records
+
+How a vulnerability is exploited is now a record of its own that says who claims it, and an activity that loads data can say which release it found and what came of it.
+
+### Added
+
+- `stonework:TechniqueMapping` ⊑ `QualifiedAssertion`: a source's claim that a technique (any `AttackPattern`) is used with a `Vulnerability` or a `Weakness`, in a given role. `TechniqueMappingShape` requires one subject, one object, one role and provenance, and an author (`createdBy`) and provenance on each `Opinion` of a mapping.
+- `stonework:hasMappingRole` (TechniqueMapping → MappingRole, functional) and the `MappingRole` scheme, after CTID's roles: exploitation technique, primary impact, secondary impact.
+- `stonework:sourceRelease` (CyberActivity → string): the release of a source that an activity found when it read it. `rdfs:seeAlso dcat:version`. `SourceReleaseShape`.
+- `stonework:hasLoadOutcome` (CyberActivity → LoadOutcome, functional) and the `LoadOutcome` scheme: loaded, already current, refused, failed. `LoadOutcomeShape`.
+
+### Changed
+
+- Docs: [vulnerability-technique-mappings.md](docs/vulnerability-technique-mappings.md), [encyclopedia-build-record.md](docs/encyclopedia-build-record.md), [bec-worked-example.md](docs/bec-worked-example.md).
+
 ## DNS module 0.2.0: `dns:receivedFrom` spelled correctly
 
 The DNS module's property for the IP address a resolver query came from was spelled `dns:recievedFrom`. It is now `dns:receivedFrom`.

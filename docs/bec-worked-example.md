@@ -940,12 +940,12 @@ to an indicator feed, watching its firewall. See
     SPARQL constraints, and the README line that says shapes don't check consistency would
     change. (Raised by Jeff on #121.)
 
-30. **The CTI Encyclopedia's build record.** A statement drawn from the Encyclopedia should
-    say which release of each source it rests on and when that was last confirmed current.
-    Proposal: each source is a `Feed`, the nightly update is a `Plan` with a Step per source,
+30. **Done in 0.21.0: the CTI Encyclopedia's build record.** A statement drawn from the
+    Encyclopedia should say which release of each source it rests on and when that was last
+    confirmed current. Each source is a `Feed`, the nightly update is a `Plan` with a Step per source,
     and each Step's execution records `stonework:sourceRelease` and
     `stonework:hasLoadOutcome` (a new `LoadOutcome` scheme: loaded, already current,
-    refused, failed). Design note in #123.
+    refused, failed). See [encyclopedia-build-record.md](encyclopedia-build-record.md).
 
 31. **Findings and custody.** A finding is a `QualifiedAssertion` subclass, kept apart from
     the Hypothesis it bears on and the report that cites it. `Custody` records one holding
@@ -953,8 +953,9 @@ to an indicator feed, watching its firewall. See
     `ChainOfCustody` is the record for one item, judged intact, broken or unverified. Not
     written yet; waiting on the discussion of what real custody records hold.
 
-32. **How a vulnerability is exploited.** Proposal: `stonework:TechniqueMapping` ⊑
-    `QualifiedAssertion`, a source's claim that a technique is used with a vulnerability,
-    with `stonework:hasMappingRole` (a `MappingRole` scheme after CTID's: exploitation
+32. **Done in 0.21.0: how a vulnerability is exploited.** `stonework:TechniqueMapping` ⊑
+    `QualifiedAssertion`, a source's claim that a technique is used with a vulnerability or a
+    weakness, with `stonework:hasMappingRole` (a `MappingRole` scheme after CTID's: exploitation
     technique, primary impact, secondary impact) and required provenance. Corroboration is
-    an `Opinion` of the mapping; no shortcut properties. Design note in #126.
+    an `Opinion` of the mapping, which names its author and source; no shortcut properties.
+    See [vulnerability-technique-mappings.md](vulnerability-technique-mappings.md).

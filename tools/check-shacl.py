@@ -458,6 +458,8 @@ def main() -> int:
                 "hasFromAddress",
                 "hasInvestigationOutcome",
                 "hasInvestigationStatus",
+                "hasLoadOutcome",
+                "hasMappingRole",
                 "hasOutcome",
                 "hasPriority",
                 "hasReturnPathAddress",
@@ -489,6 +491,25 @@ def main() -> int:
             ),
             "Functional-record fixture did not violate every expected shape",
         )
+
+        for fixture, paths, why in (
+            (
+                "shacl-invalid-technique-mapping.ttl",
+                ("assertionObject", "assertionSubject", "hasMappingRole", "hasProvenance"),
+                "A technique mapping with wrong ends, no role and no source was accepted",
+            ),
+            (
+                "shacl-invalid-technique-mapping-opinion.ttl",
+                ("createdBy", "hasProvenance"),
+                "An opinion of a technique mapping with no author or source was accepted",
+            ),
+            (
+                "shacl-invalid-load-record.ttl",
+                ("hasLoadOutcome", "sourceRelease"),
+                "A load with a wrong outcome and a tagged release was accepted",
+            ),
+        ):
+            failures += expect_violation_paths(fixture, "core", paths, why)
 
         # Incomplete records: advisory, so they must not gate the build.
         failures += expect_warning(
