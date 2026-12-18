@@ -386,6 +386,14 @@ example:twoMaturities
 		;
 	.
 
+example:twoOutcomeLoad
+	a stonework:Process ;
+	stonework:hasLoadOutcome
+		stonework:loadOutcomeFailed ,
+		stonework:loadOutcomeLoaded
+		;
+	.
+
 example:twoReportKinds
 	a stonework:MetricObservation ;
 	stonework:hasExploitationReportKind
@@ -394,6 +402,14 @@ example:twoReportKinds
 		;
 	stonework:metricValue "true"^^xsd:boolean ;
 	stonework:observedAt "2026-08-20T12:00:00Z"^^xsd:dateTime ;
+	.
+
+example:twoRoleMapping
+	a stonework:TechniqueMapping ;
+	stonework:hasMappingRole
+		stonework:mappingRoleExploitation ,
+		stonework:mappingRolePrimaryImpact
+		;
 	.
 
 example:variableBinding

@@ -13,8 +13,8 @@
 	rdfs:label "STONEWORK Categories and Roles"@en ;
 	dcterms:description "Category and Role subclasses, associated vocabulary named individuals, and category-specific object properties for the STONEWORK ontology. Kept separate to allow the core ontology to load without the full vocabulary set."@en ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.7.0> ;
-	owl:versionInfo "0.7.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.8.0> ;
+	owl:versionInfo "0.8.0" ;
 	.
 
 stonework:AccountType
@@ -502,6 +502,20 @@ stonework:LikelihoodLevel
 	skos:prefLabel "Likelihood Level"@en ;
 	.
 
+stonework:LoadOutcome
+	a owl:Class ;
+	rdfs:subClassOf
+		stonework:Category ,
+		[
+			a owl:Restriction ;
+			owl:onProperty skos:inScheme ;
+			owl:hasValue stonework:loadOutcomeScheme ;
+		]
+		;
+	skos:definition "A classification of what an activity that loads or rebuilds data did."@en ;
+	skos:prefLabel "Load Outcome"@en ;
+	.
+
 stonework:MalwareType
 	a owl:Class ;
 	rdfs:subClassOf
@@ -515,6 +529,20 @@ stonework:MalwareType
 	skos:definition "A behavioral or functional classification of malware, describing what the malware does rather than what it is. Corresponds to the STIX 2.1 malware-type open vocabulary."@en ;
 	skos:prefLabel "Malware Type"@en ;
 	skos:scopeNote "Instances (e.g., stonework:Ransomware, stonework:Trojan) are assigned via stonework:categorizedBy. A malware object may carry multiple types. The skos:notation value gives the STIX 2.1 wire-format string for aspirational round-trip export."@en ;
+	.
+
+stonework:MappingRole
+	a owl:Class ;
+	rdfs:subClassOf
+		stonework:Category ,
+		[
+			a owl:Restriction ;
+			owl:onProperty skos:inScheme ;
+			owl:hasValue stonework:mappingRoleScheme ;
+		]
+		;
+	skos:definition "A classification of what a technique does in the exploitation of a vulnerability or a kind of weakness."@en ;
+	skos:prefLabel "Mapping Role"@en ;
 	.
 
 stonework:Markings
@@ -2508,6 +2536,19 @@ stonework:hasLikelihoodLevel
 	skos:prefLabel "hasLikelihoodLevel"@en ;
 	.
 
+stonework:hasLoadOutcome
+	a
+		owl:ObjectProperty ,
+		owl:FunctionalProperty
+		;
+	rdfs:subPropertyOf stonework:categorizedBy ;
+	rdfs:domain stonework:CyberActivity ;
+	rdfs:range stonework:LoadOutcome ;
+	skos:definition "Relates an activity that loads or rebuilds data to what came of it."@en ;
+	skos:prefLabel "hasLoadOutcome"@en ;
+	skos:scopeNote "A source's data is current as of the end of its latest load whose outcome is loaded or already current; a refused or failed load leaves the earlier date standing. Says how the activity went, not which activity it was: that is stonework:correspondsToStep."@en ;
+	.
+
 stonework:hasMalwareType
 	a owl:ObjectProperty ;
 	rdfs:subPropertyOf stonework:categorizedBy ;
@@ -2522,6 +2563,19 @@ stonework:hasMalwareType
 	skos:definition "Relates a malware sample or family to one or more functional type classifications."@en ;
 	skos:prefLabel "hasMalwareType"@en ;
 	skos:scopeNote "A malware sample may have multiple types (e.g. a trojan that also acts as a downloader). Aligns with the STIX 2.1 malware-type open vocabulary."@en ;
+	.
+
+stonework:hasMappingRole
+	a
+		owl:ObjectProperty ,
+		owl:FunctionalProperty
+		;
+	rdfs:subPropertyOf stonework:categorizedBy ;
+	rdfs:domain stonework:TechniqueMapping ;
+	rdfs:range stonework:MappingRole ;
+	skos:definition "Relates a TechniqueMapping to what the technique does in the exploitation."@en ;
+	skos:prefLabel "hasMappingRole"@en ;
+	skos:scopeNote "The source's own name for the role is kept in stonework:assertionRelationType."@en ;
 	.
 
 stonework:hasMotivation
@@ -3406,6 +3460,74 @@ stonework:likelihoodLevelUnlikely
 	skos:prefLabel "Unlikely"@en ;
 	.
 
+stonework:loadOutcomeAlreadyCurrent
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:LoadOutcome
+		;
+	skos:definition "The source had nothing newer than what was loaded before."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:loadOutcomeScheme
+		;
+	skos:notation "already-current" ;
+	skos:prefLabel "Already Current"@en ;
+	.
+
+stonework:loadOutcomeFailed
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:LoadOutcome
+		;
+	skos:definition "The activity ran and did not finish its work."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:loadOutcomeScheme
+		;
+	skos:notation "failed" ;
+	skos:prefLabel "Failed"@en ;
+	.
+
+stonework:loadOutcomeLoaded
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:LoadOutcome
+		;
+	skos:definition "There was something new to bring in, and it was: a source's new release was loaded, or links derived from the sources were rebuilt."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:loadOutcomeScheme
+		;
+	skos:notation "loaded" ;
+	skos:prefLabel "Loaded"@en ;
+	.
+
+stonework:loadOutcomeRefused
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:LoadOutcome
+		;
+	skos:definition "The source changed in a way the load has not been checked against, such as a new schema version, so the data was left as it was."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:loadOutcomeScheme
+		;
+	skos:notation "refused" ;
+	skos:prefLabel "Refused"@en ;
+	.
+
+stonework:loadOutcomeScheme
+	a skos:ConceptScheme ;
+	dcterms:isPartOf stonework:categoryScheme ;
+	dcterms:title "STONEWORK Load Outcome Scheme"@en ;
+	skos:definition "The controlled vocabulary of what came of a load."@en ;
+	skos:prefLabel "STONEWORK Load Outcome Scheme"@en ;
+	.
+
 stonework:malwareTypeScheme
 	a skos:ConceptScheme ;
 	dcterms:isPartOf stonework:categoryScheme ;
@@ -3413,6 +3535,59 @@ stonework:malwareTypeScheme
 	dcterms:title "STONEWORK Malware Type Scheme"@en ;
 	skos:definition "The controlled vocabulary of malware behavioral and functional types."@en ;
 	skos:prefLabel "STONEWORK Malware Type Scheme"@en ;
+	.
+
+stonework:mappingRoleExploitation
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:MappingRole
+		;
+	skos:definition "The technique is how the vulnerability is exploited."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:mappingRoleScheme
+		;
+	skos:notation "exploitation-technique" ;
+	skos:prefLabel "Exploitation Technique"@en ;
+	.
+
+stonework:mappingRolePrimaryImpact
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:MappingRole
+		;
+	skos:definition "The technique is what exploiting the vulnerability gives the attacker directly."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:mappingRoleScheme
+		;
+	skos:notation "primary-impact" ;
+	skos:prefLabel "Primary Impact"@en ;
+	.
+
+stonework:mappingRoleScheme
+	a skos:ConceptScheme ;
+	dcterms:isPartOf stonework:categoryScheme ;
+	dcterms:title "STONEWORK Mapping Role Scheme"@en ;
+	skos:definition "The controlled vocabulary of the roles a technique plays in an exploitation, after the Center for Threat-Informed Defense."@en ;
+	skos:prefLabel "STONEWORK Mapping Role Scheme"@en ;
+	.
+
+stonework:mappingRoleSecondaryImpact
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:MappingRole
+		;
+	skos:definition "The technique is what the attacker does with the primary impact."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:mappingRoleScheme
+		;
+	skos:notation "secondary-impact" ;
+	skos:prefLabel "Secondary Impact"@en ;
 	.
 
 stonework:markingScheme

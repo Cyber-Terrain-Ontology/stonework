@@ -260,6 +260,13 @@ example:linkingRun
 	stonework:description "Matched by the technique ID in the bulletin object's name."@en ;
 	.
 
+example:loadStepExecution
+	a stonework:Process ;
+	stonework:hasInput example:mappingFeed ;
+	stonework:hasLoadOutcome stonework:loadOutcomeAlreadyCurrent ;
+	stonework:sourceRelease "v20.1" ;
+	.
+
 example:location
 	a stonework:Location ;
 	stonework:latitude "40.7128"^^xsd:decimal ;
@@ -278,6 +285,37 @@ example:mailboxRule
 	stonework:ruleEnabled "true"^^xsd:boolean ;
 	stonework:ruleName "Sync" ;
 	stonework:ruleOfMailbox example:account ;
+	.
+
+example:mappedTechnique
+	a stonework:AttackTechnique ;
+	.
+
+example:mappedVulnerability
+	a stonework:Vulnerability ;
+	.
+
+example:mappedWeakness
+	a stonework:Weakness ;
+	.
+
+example:mappingAnalyst
+	a stonework:Person ;
+	.
+
+example:mappingFeed
+	a stonework:Feed ;
+	.
+
+example:mappingOpinion
+	a stonework:Opinion ;
+	stonework:createdBy example:mappingAnalyst ;
+	stonework:hasProvenance example:mappingOpinionSource ;
+	stonework:opinionOf example:vulnerabilityMapping ;
+	.
+
+example:mappingOpinionSource
+	a stonework:Provenance ;
 	.
 
 example:mergedInvestigation
@@ -539,4 +577,21 @@ example:vulnerability
 	stonework:epssScore "0.42"^^xsd:decimal ;
 	stonework:hasExploitMaturity stonework:exploitMaturityWeaponized ;
 	stonework:isKnownExploited "true"^^xsd:boolean ;
+	.
+
+example:vulnerabilityMapping
+	a stonework:TechniqueMapping ;
+	stonework:assertionObject example:mappedTechnique ;
+	stonework:assertionRelationType "exploitation_technique" ;
+	stonework:assertionSubject example:mappedVulnerability ;
+	stonework:hasMappingRole stonework:mappingRoleExploitation ;
+	stonework:hasProvenance example:mappingFeed ;
+	.
+
+example:weaknessMapping
+	a stonework:TechniqueMapping ;
+	stonework:assertionObject example:mappedTechnique ;
+	stonework:assertionSubject example:mappedWeakness ;
+	stonework:hasMappingRole stonework:mappingRolePrimaryImpact ;
+	stonework:hasProvenance example:mappingFeed ;
 	.
