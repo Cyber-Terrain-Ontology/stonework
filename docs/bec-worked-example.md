@@ -959,3 +959,11 @@ to an indicator feed, watching its firewall. See
     technique, primary impact, secondary impact) and required provenance. Corroboration is
     an `Opinion` of the mapping, which names its author and source; no shortcut properties.
     See [vulnerability-technique-mappings.md](vulnerability-technique-mappings.md).
+
+33. **Done in 0.22.0: the versions a vulnerability affects.** `stonework:VersionRange`, named
+    by `stonework:affectedVersionRange`, is a span of one product's versions (`rangeOf`), with
+    NVD's four bounds (`versionStartIncluding`, `versionStartExcluding`, `versionEndIncluding`,
+    `versionEndExcluding`) and its match string (`matchCriteria`). Every version is a range
+    with no bounds, so `stonework:affected` always means a specific version. The CVE module's
+    `cve:VersionRange` and bounds align with it. See
+    [affected-version-ranges.md](affected-version-ranges.md).
