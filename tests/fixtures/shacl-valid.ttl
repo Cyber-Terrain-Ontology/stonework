@@ -250,6 +250,32 @@ example:laterStepExecution
 	stonework:usedBinding example:variableBinding ;
 	.
 
+example:lighttpd
+	a stonework:Product ;
+	.
+
+example:lighttpdCve
+	a stonework:Vulnerability ;
+	stonework:affectedVersionRange
+		example:lighttpdEveryVersion ,
+		example:lighttpdRange
+		;
+	.
+
+example:lighttpdEveryVersion
+	a stonework:VersionRange ;
+	stonework:matchCriteria "cpe:2.3:a:lighttpd:lighttpd:*:*:*:*:*:*:*:*" ;
+	stonework:rangeOf example:lighttpd ;
+	.
+
+example:lighttpdRange
+	a stonework:VersionRange ;
+	stonework:matchCriteria "cpe:2.3:a:lighttpd:lighttpd:*:*:*:*:*:*:*:*" ;
+	stonework:rangeOf example:lighttpd ;
+	stonework:versionEndExcluding "1.4.16" ;
+	stonework:versionStartIncluding "1.4.0" ;
+	.
+
 example:likelihood
 	a stonework:Likelihood ;
 	stonework:likelihoodScore "0.6"^^xsd:decimal ;

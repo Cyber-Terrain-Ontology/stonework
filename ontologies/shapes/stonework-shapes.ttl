@@ -66,6 +66,16 @@ stonework:ActivityWindowShape
 		;
 	.
 
+stonework:AffectedVersionRangeShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:VersionRange ;
+		sh:message "affectedVersionRange names a stonework:VersionRange."@en ;
+		sh:path stonework:affectedVersionRange ;
+	] ;
+	sh:targetSubjectsOf stonework:affectedVersionRange ;
+	.
+
 stonework:AssessesExploitationOfShape
 	a sh:NodeShape ;
 	sh:property [
@@ -1394,6 +1404,86 @@ stonework:VariableShape
 		]
 		;
 	sh:targetClass stonework:Variable ;
+	.
+
+stonework:VersionRangeShape
+	a sh:NodeShape ;
+	sh:message "A VersionRange has at most one lower bound: versionStartIncluding or versionStartExcluding, not both."@en ;
+	sh:not [
+		sh:property
+			[
+				sh:minCount "1"^^xsd:integer ;
+				sh:path stonework:versionStartExcluding ;
+			] ,
+			[
+				sh:minCount "1"^^xsd:integer ;
+				sh:path stonework:versionStartIncluding ;
+			]
+			;
+	] ;
+	sh:property
+		[
+			sh:class stonework:Product ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "A VersionRange is of one stonework:Product (rangeOf)."@en ;
+			sh:path stonework:rangeOf ;
+		] ,
+		[
+			sh:datatype xsd:string ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "matchCriteria is one plain string, a CPE 2.3 match string."@en ;
+			sh:path stonework:matchCriteria ;
+		] ,
+		[
+			sh:datatype xsd:string ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "versionEndExcluding is one plain string."@en ;
+			sh:path stonework:versionEndExcluding ;
+		] ,
+		[
+			sh:datatype xsd:string ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "versionEndIncluding is one plain string."@en ;
+			sh:path stonework:versionEndIncluding ;
+		] ,
+		[
+			sh:datatype xsd:string ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "versionStartExcluding is one plain string."@en ;
+			sh:path stonework:versionStartExcluding ;
+		] ,
+		[
+			sh:datatype xsd:string ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "versionStartIncluding is one plain string."@en ;
+			sh:path stonework:versionStartIncluding ;
+		] ,
+		[
+			sh:message "A VersionRange should say which product it spans (stonework:rangeOf); a source's range that names its product only as text is incomplete."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:path stonework:rangeOf ;
+			sh:severity sh:Warning ;
+		]
+		;
+	sh:targetClass stonework:VersionRange ;
+	.
+
+stonework:VersionRangeUpperBoundShape
+	a sh:NodeShape ;
+	sh:message "A VersionRange has at most one upper bound: versionEndIncluding or versionEndExcluding, not both."@en ;
+	sh:not [
+		sh:property
+			[
+				sh:minCount "1"^^xsd:integer ;
+				sh:path stonework:versionEndExcluding ;
+			] ,
+			[
+				sh:minCount "1"^^xsd:integer ;
+				sh:path stonework:versionEndIncluding ;
+			]
+			;
+	] ;
+	sh:targetClass stonework:VersionRange ;
 	.
 
 stonework:VersionedProductShape

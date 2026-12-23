@@ -508,6 +508,12 @@ def main() -> int:
                 ("hasLoadOutcome", "sourceRelease"),
                 "A load with a wrong outcome and a tagged release was accepted",
             ),
+            (
+                "shacl-invalid-version-range.ttl",
+                ("affectedVersionRange", "matchCriteria", "rangeOf"),
+                "A version range with two bounds at each end, a tagged criteria, a version for a product, "
+                "named by a vulnerability as a range when it isn't one, was accepted",
+            ),
         ):
             failures += expect_violation_paths(fixture, "core", paths, why)
 
@@ -521,6 +527,14 @@ def main() -> int:
             "shacl-warning-investigation-outcome.ttl",
             "core",
             "An outcome on an Investigation that isn't closed should warn, not fail",
+        )
+        for fixture in ("shacl-invalid-version-range-bounds.ttl",):
+            failures += expect_violation(
+                fixture, "core", "A version range with two lower and two upper bounds was accepted")
+        failures += expect_warning(
+            "shacl-warning-version-range.ttl",
+            "core",
+            "A version range that names no product should warn, not fail",
         )
         failures += expect_warning(
             "shacl-warning-review.ttl",
