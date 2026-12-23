@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.22.0 (core), CVE module 0.3.0: the versions a vulnerability affects
+
+A vulnerability can now affect a span of a product's versions, as NVD states it, not only
+one version: the bounds were being lost, and every-version matches were linked to a
+`Product` with `stonework:affected`, whose range is `VersionedProduct`.
+
+### Added
+
+- `stonework:VersionRange` ⊑ `CyberEntity`: a span of one product's versions, bounded below, above, both or neither. With no bounds it is every version.
+- `stonework:affectedVersionRange` (Vulnerability → VersionRange) and `stonework:rangeOf` (VersionRange → Product, functional).
+- `stonework:versionStartIncluding`, `versionStartExcluding`, `versionEndIncluding`, `versionEndExcluding` (VersionRange → string, functional), after NVD's fields; and `stonework:matchCriteria`, the source's CPE 2.3 match string.
+- `VersionRangeShape` and `VersionRangeUpperBoundShape` (one product, which is a `Product`; plain-string bounds; not two lower or two upper bounds; no product named is a warning) and `AffectedVersionRangeShape`.
+
+### Changed
+
+- `stonework:affected` has a second scope note: a specific version only; spans and every-version matches use `affectedVersionRange`.
+- CVE module: `cve:VersionRange` ⊑ `stonework:VersionRange`; `cve:greaterEqual`, `cve:greaterThan`, `cve:lessEqual` and `cve:lessThan` are subproperties of the matching STONEWORK bounds. A scope note says why `cve:version` isn't aligned.
+- Docs: [affected-version-ranges.md](docs/affected-version-ranges.md) (proposal 33), [bec-worked-example.md](docs/bec-worked-example.md).
+
 ## 0.21.0 (core), categories 0.8.0: technique mappings and load records
 
 How a vulnerability is exploited is now a record of its own that says who claims it, and an activity that loads data can say which release it found and what came of it.
