@@ -13,8 +13,8 @@
 	rdfs:label "STONEWORK Categories and Roles"@en ;
 	dcterms:description "Category and Role subclasses, associated vocabulary named individuals, and category-specific object properties for the STONEWORK ontology. Kept separate to allow the core ontology to load without the full vocabulary set."@en ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.10.0> ;
-	owl:versionInfo "0.10.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.11.0> ;
+	owl:versionInfo "0.11.0" ;
 	.
 
 stonework:AccountType
@@ -194,6 +194,21 @@ stonework:DeviationKind
 	skos:definition "A classification of how a run departed from its Plan."@en ;
 	skos:prefLabel "Deviation Kind"@en ;
 	skos:scopeNote "Applied via stonework:deviationKind to Deviation individuals. Named individuals: skipped, wrong role, same agent, out of order, misused identity, wrong target."@en ;
+	.
+
+stonework:DeviceType
+	a owl:Class ;
+	rdfs:subClassOf
+		stonework:Category ,
+		[
+			a owl:Restriction ;
+			owl:onProperty skos:inScheme ;
+			owl:hasValue stonework:deviceTypeScheme ;
+		]
+		;
+	skos:definition "A kind of device or system, by the role it plays in an environment, such as a programmable logic controller, a human-machine interface or a data historian."@en ;
+	skos:prefLabel "Device Type"@en ;
+	skos:scopeNote "Applied with stonework:hasDeviceType to a particular device: a stonework:PhysicalArtifact (including an stonework:Actuator) or stonework:Infrastructure (including a stonework:Host). The class says what the device is, and the type says what kind: a PLC on a pump is an Actuator, usually a Host too, with the device type PLC. Covers the assets of MITRE ATT&CK for ICS (attack:Asset, a subclass), worded generally, since workstations, routers and firewalls are not only industrial; each concept's rdfs:seeAlso is ATT&CK's page for the asset. The same field OT asset inventories report as device type. Distinct from stonework:ProductType, which classifies product lines by CPE part, and from stonework:InfrastructureType, which classifies infrastructure by its role in an operation; where the two overlap, the concepts are linked by skos:closeMatch."@en ;
 	.
 
 stonework:Downloader
@@ -2034,6 +2049,307 @@ stonework:deviationKindWrongTarget
 	skos:prefLabel "Wrong target"@en ;
 	.
 
+stonework:deviceTypeApplicationServer
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0008> ;
+	skos:definition "A server that hosts applications supporting an operation, such as analytics, reporting or alarm management, rather than controlling a process itself."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "application-server" ;
+	skos:prefLabel "Application server"@en ;
+	.
+
+stonework:deviceTypeControlServer
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0007> ;
+	skos:definition "A server whose software supervises and commands lower-level control devices, such as PLCs and RTUs, over automation protocols, as a SCADA master does."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "control-server" ;
+	skos:prefLabel "Control server"@en ;
+	.
+
+stonework:deviceTypeDCSController
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0017> ;
+	skos:definition "A controller that manages one part of a continuous process within a larger, networked distributed control system."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "dcs-controller" ;
+	skos:prefLabel "DCS controller"@en ;
+	.
+
+stonework:deviceTypeDataGateway
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0009> ;
+	skos:definition "A device that passes data between systems, networks or protocols, translating, converting, aggregating or mirroring it on the way."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "data-gateway" ;
+	skos:prefLabel "Data gateway"@en ;
+	.
+
+stonework:deviceTypeDataHistorian
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0006> ;
+	skos:definition "A system that collects and stores a process's telemetry, events and alarms over time, usually with tools to analyse them."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "data-historian" ;
+	skos:prefLabel "Data historian"@en ;
+	.
+
+stonework:deviceTypeFieldIO
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0013> ;
+	skos:definition "An embedded device that carries sensor input to, or actuator output from, a controller or aggregator."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "field-io" ;
+	skos:prefLabel "Field I/O"@en ;
+	.
+
+stonework:deviceTypeFirewall
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0016> ;
+	skos:closeMatch stonework:infraTypeFirewall ;
+	skos:definition "A gateway that limits traffic between networks according to a security policy."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "firewall" ;
+	skos:prefLabel "Firewall"@en ;
+	.
+
+stonework:deviceTypeHMI
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0002> ;
+	skos:definition "A system through which an operator watches a process and adjusts how it is controlled."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "hmi" ;
+	skos:prefLabel "Human-machine interface (HMI)"@en ;
+	.
+
+stonework:deviceTypeIED
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0005> ;
+	skos:definition "A specialised embedded field device, mostly in electric power, that protects, monitors or controls equipment."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "ied" ;
+	skos:prefLabel "Intelligent electronic device (IED)"@en ;
+	.
+
+stonework:deviceTypeJumpHost
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0012> ;
+	skos:definition "An intermediary host that users must connect through to reach a protected network or its devices, so that access can be controlled and recorded."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "jump-host" ;
+	skos:prefLabel "Jump host"@en ;
+	.
+
+stonework:deviceTypePAC
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0018> ;
+	skos:definition "A programmable controller for automation that combines logic control with motion, drive or vision control."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "pac" ;
+	skos:prefLabel "Programmable automation controller (PAC)"@en ;
+	.
+
+stonework:deviceTypePLC
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0003> ;
+	skos:definition "A ruggedised, modular controller that runs logic written for the industrial process it controls."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "plc" ;
+	skos:prefLabel "Programmable logic controller (PLC)"@en ;
+	.
+
+stonework:deviceTypeRTU
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0004> ;
+	skos:definition "A device between field devices and control servers that gathers their data and relays commands, often over long distances."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "rtu" ;
+	skos:prefLabel "Remote terminal unit (RTU)"@en ;
+	.
+
+stonework:deviceTypeRouter
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0014> ;
+	skos:closeMatch stonework:infraTypeRoutersSwitches ;
+	skos:definition "A network device that forwards packets between networks at layer 3."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "router" ;
+	skos:prefLabel "Router"@en ;
+	.
+
+stonework:deviceTypeSafetyController
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0010> ;
+	skos:definition "A controller that performs safety functions, such as shutting a process down safely, typically with redundant hardware; part of a safety instrumented system."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "safety-controller" ;
+	skos:prefLabel "Safety controller"@en ;
+	.
+
+stonework:deviceTypeScheme
+	a skos:ConceptScheme ;
+	dcterms:isPartOf stonework:categoryScheme ;
+	dcterms:source <https://attack.mitre.org/assets/> ;
+	dcterms:title "STONEWORK Device Type Scheme"@en ;
+	skos:definition "The controlled vocabulary of kinds of device or system, by role, covering the assets of MITRE ATT&CK for ICS."@en ;
+	skos:prefLabel "STONEWORK Device Type Scheme"@en ;
+	.
+
+stonework:deviceTypeSwitch
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0015> ;
+	skos:closeMatch stonework:infraTypeRoutersSwitches ;
+	skos:definition "A network device that connects endpoints and forwards their traffic within a network segment."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "switch" ;
+	skos:prefLabel "Switch"@en ;
+	.
+
+stonework:deviceTypeVPNServer
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0011> ;
+	skos:definition "A device or service that terminates encrypted tunnels from remote users or remote sites."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "vpn-server" ;
+	skos:prefLabel "VPN server"@en ;
+	.
+
+stonework:deviceTypeWorkstation
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:DeviceType
+		;
+	rdfs:seeAlso <https://attack.mitre.org/assets/A0001> ;
+	skos:closeMatch stonework:infraTypeWorkstation ;
+	skos:definition "A desktop or laptop computer a person works at; in an industrial setting, an engineer's or operator's computer used to program, configure, maintain or diagnose control devices."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:deviceTypeScheme
+		;
+	skos:notation "workstation" ;
+	skos:prefLabel "Workstation"@en ;
+	.
+
 stonework:emailAuthenticationMethodARC
 	a
 		owl:NamedIndividual ,
@@ -2706,6 +3022,22 @@ stonework:hasAuthenticationVerdict
 	rdfs:range stonework:AuthenticationVerdict ;
 	skos:definition "The verdict a sender-authentication check reached."@en ;
 	skos:prefLabel "hasAuthenticationVerdict"@en ;
+	.
+
+stonework:hasDeviceType
+	a owl:ObjectProperty ;
+	rdfs:subPropertyOf stonework:categorizedBy ;
+	rdfs:domain [
+		a owl:Class ;
+		owl:unionOf (
+			stonework:Infrastructure
+			stonework:PhysicalArtifact
+		) ;
+	] ;
+	rdfs:range stonework:DeviceType ;
+	skos:definition "Relates a device or system to the kind it is, by its role."@en ;
+	skos:prefLabel "hasDeviceType"@en ;
+	skos:scopeNote "Not functional: one device can play several roles, such as a workstation that is also the HMI, or a firewall that is also the VPN server."@en ;
 	.
 
 stonework:hasEmailAuthenticationMethod

@@ -14,8 +14,8 @@
 	dcterms:description "A semantic threat ontology and research framework that serves as the ground-truth model for cyber threat intelligence in the CyberTerrain ecosystem. It provides an extensible foundation for modeling cyber threat intelligence concepts, objects, relationships, workflows, and knowledge, and aligns with established CTI framework ontologies — including STONES (STIX 2.1), ATT&CK, CAPEC, CWE, CVE, and CPE — as authoritative reference vocabularies rather than ontologies it imports and extends." ;
 	dcterms:license <https://opensource.org/licenses/MIT> ;
 	dcterms:title "STONEWORK — Semantic Threat Ontology and Research Framework"@en ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.24.0> ;
-	owl:versionInfo "0.24.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.24.1> ;
+	owl:versionInfo "0.24.1" ;
 	.
 
 stonework:AIAgent
@@ -54,7 +54,7 @@ stonework:Actuator
 	rdfs:subClassOf stonework:PhysicalArtifact ;
 	skos:definition "A physical device that effects a change in a physical process or plant — for example a valve, motor, relay, or servo — as distinct from a cyber security safeguard mechanism."@en ;
 	skos:prefLabel "Actuator"@en ;
-	skos:scopeNote "Use for ICS and OT field devices that act on a physical process. Distinct from stonework:SecurityActuator, which is deployed infrastructure that applies a countermeasure. A PLC or motor starter is an Actuator; an EDR agent or firewall is a SecurityActuator. An ICS device that also runs processes and participates in networks may additionally be typed as stonework:Host."@en ;
+	skos:scopeNote "Use for ICS and OT field devices that act on a physical process. Distinct from stonework:SecurityActuator, which is deployed infrastructure that applies a countermeasure. A PLC or motor starter is an Actuator; an EDR agent or firewall is a SecurityActuator. An ICS device that also runs processes and participates in networks may additionally be typed as stonework:Host. Its kind, such as PLC, safety controller or field I/O, is its stonework:hasDeviceType: the class says what the device is, the type what kind."@en ;
 	.
 
 stonework:Agent
@@ -934,7 +934,7 @@ stonework:PhysicalArtifact
 	rdfs:subClassOf stonework:CyberEntity ;
 	skos:definition "A discrete material object relevant to cyber operations — a device, appliance, plant component, or other physical artifact that can be observed, located, or acted upon."@en ;
 	skos:prefLabel "Physical Artifact"@en ;
-	skos:scopeNote "Sibling of stonework:DigitalArtifact. Covers ICS and OT assets such as PLCs, RTUs, safety systems, and HMIs, as well as other tangible devices in a cyber-physical environment. An ICS device that runs processes and participates in networks may also be typed as stonework:Host. Distinct from stonework:Infrastructure, which groups resources used to conduct cyber operations."@en ;
+	skos:scopeNote "Sibling of stonework:DigitalArtifact. Covers ICS and OT assets such as PLCs, RTUs, safety systems, and HMIs, as well as other tangible devices in a cyber-physical environment. An ICS device that runs processes and participates in networks may also be typed as stonework:Host. Its kind, such as PLC, HMI or data historian, is its stonework:hasDeviceType. Distinct from stonework:Infrastructure, which groups resources used to conduct cyber operations."@en ;
 	.
 
 stonework:Plan

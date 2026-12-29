@@ -525,6 +525,11 @@ def main() -> int:
                 "A severity mapping with an upper bound of 150, and one with its bounds reversed, was accepted",
             ),
             (
+                "shacl-invalid-device-type.ttl",
+                ("hasDeviceType",),
+                "A device typed with an infrastructure-type concept instead of a DeviceType was accepted",
+            ),
+            (
                 "shacl-invalid-assessment-links.ttl",
                 ("assessesVulnerability", "callsForCourseOfAction"),
                 "An assessment naming a product as its vulnerability and a host as its course of action was accepted",

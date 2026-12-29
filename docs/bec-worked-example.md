@@ -982,3 +982,10 @@ to an indicator feed, watching its firewall. See
     successful deployment `hasOutput` the assessment that shows the fix. Settled in 0.23.1:
     a patch pending restart is `interrupted`, and a warning flags a deployment whose
     outcome and output assessment disagree. See [patch-deployments.md](patch-deployments.md).
+
+36. **Done in categories 0.11.0: device types.** `stonework:DeviceType` (a category scheme)
+    and `hasDeviceType`: what kind of device or system something is, by role, with 18
+    concepts covering ATT&CK for ICS's assets (PLC, HMI, data historian and the rest).
+    `attack:Asset` is a subclass, since an ATT&CK asset is a kind of device; the class of a
+    particular device, such as `Actuator` or `Host`, is complementary. See
+    [device-types.md](device-types.md).

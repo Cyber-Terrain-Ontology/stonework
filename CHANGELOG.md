@@ -1,5 +1,21 @@
 # Changelog
 
+## Categories 0.11.0, core 0.24.1, ATT&CK module 0.2.0: device types
+
+Proposal 36 (#132), [device-types.md](docs/device-types.md).
+
+### Added
+
+- `stonework:DeviceType` scheme (in `categories.ttl`): a kind of device or system, by the role it plays, with 18 concepts covering MITRE ATT&CK for ICS's assets (workstation, HMI, PLC, RTU, IED, data historian, control server, application server, data gateway, safety controller, VPN server, jump host, field I/O, router, switch, firewall, DCS controller, PAC), each citing ATT&CK's page for its asset.
+- `stonework:hasDeviceType` (Infrastructure or PhysicalArtifact → DeviceType, not functional).
+- `HasDeviceTypeShape`, and its fixtures.
+
+### Changed
+
+- ATT&CK module 0.2.0: `attack:Asset` ⊑ `stonework:DeviceType`, closing its open alignment.
+- The firewall, workstation, router and switch device types are a `skos:closeMatch` of their `InfrastructureType` counterparts.
+- Scope notes (core 0.24.1): `Actuator` and `PhysicalArtifact` say that a device's kind is its `hasDeviceType`.
+
 ## 0.24.0 (core), categories 0.10.0, OCSF module 0.2.0: alerts, their triage, and one severity scale
 
 Proposal 24 (#114), as settled on 2026-12-29 ([monitoring-alerts-subscriptions-watchlists.md](docs/monitoring-alerts-subscriptions-watchlists.md)).
