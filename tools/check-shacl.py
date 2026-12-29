@@ -514,6 +514,11 @@ def main() -> int:
                 "A version range with two bounds at each end, a tagged criteria, a version for a product, "
                 "named by a vulnerability as a range when it isn't one, was accepted",
             ),
+            (
+                "shacl-invalid-assessment-links.ttl",
+                ("assessesVulnerability", "callsForCourseOfAction"),
+                "An assessment naming a product as its vulnerability and a host as its course of action was accepted",
+            ),
         ):
             failures += expect_violation_paths(fixture, "core", paths, why)
 
@@ -535,6 +540,11 @@ def main() -> int:
             "shacl-warning-version-range.ttl",
             "core",
             "A version range that names no product should warn, not fail",
+        )
+        failures += expect_warning(
+            "shacl-warning-calls-for-course-of-action.ttl",
+            "core",
+            "An assessment calling for a fix that mitigates none of its vulnerabilities should warn, not fail",
         )
         failures += expect_warning(
             "shacl-warning-review.ttl",

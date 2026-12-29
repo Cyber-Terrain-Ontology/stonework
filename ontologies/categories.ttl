@@ -13,8 +13,8 @@
 	rdfs:label "STONEWORK Categories and Roles"@en ;
 	dcterms:description "Category and Role subclasses, associated vocabulary named individuals, and category-specific object properties for the STONEWORK ontology. Kept separate to allow the core ontology to load without the full vocabulary set."@en ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.8.0> ;
-	owl:versionInfo "0.8.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.9.0> ;
+	owl:versionInfo "0.9.0" ;
 	.
 
 stonework:AccountType
@@ -236,9 +236,9 @@ stonework:ExecutionOutcome
 			owl:hasValue stonework:executionOutcomeScheme ;
 		]
 		;
-	skos:definition "How an execution of a Step or Plan, or any observed activity, ended: succeeded, failed, timed out or interrupted."@en ;
+	skos:definition "How an execution of a Step or Plan, or any observed activity, ended: succeeded, failed, timed out, interrupted or not started."@en ;
 	skos:prefLabel "Execution Outcome"@en ;
-	skos:scopeNote "The value of a Step's stonework:outcomeVariable in a run, and of stonework:hasOutcome on any activity. Named individuals: succeeded, failed, timed out, interrupted. A timeout is kept apart from other failures, as CACAO reports it separately; interrupted (not in CACAO) is an activity that paused for something more, such as a further authentication step, and continues in another record."@en ;
+	skos:scopeNote "The value of a Step's stonework:outcomeVariable in a run, and of stonework:hasOutcome on any activity. Named individuals: succeeded, failed, timed out, interrupted, not started. A timeout is kept apart from other failures, as CACAO reports it separately; interrupted (not in CACAO) is an activity that paused for something more, such as a further authentication step, and continues in another record. Not started (not in CACAO) is an activity that was due on its target and never began there, such as a patch deployment that expired before it ran on a computer; a Step that a run simply skipped is still recorded by its absence."@en ;
 	.
 
 stonework:ExploitKit
@@ -1039,6 +1039,7 @@ stonework:affectedStatusFixed
 		;
 	skos:notation "fixed" ;
 	skos:prefLabel "Fixed"@en ;
+	skos:scopeNote "When a successful activity is what shows the entity fixed, such as a patch deployment that succeeded on it, that stonework:SecurityActuation stonework:hasOutput the assessment. A course of action that no longer applies to an entity is not evidence of a fix: it may never have applied."@en ;
 	.
 
 stonework:affectedStatusScheme
@@ -1880,6 +1881,22 @@ stonework:executionOutcomeInterrupted
 	skos:prefLabel "Interrupted"@en ;
 	.
 
+stonework:executionOutcomeNotStarted
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:ExecutionOutcome
+		;
+	skos:definition "The execution was due but never began, such as a deployment that expired before it ran, was cancelled, or found its target locked."@en ;
+	skos:inScheme
+		stonework:categoryScheme ,
+		stonework:executionOutcomeScheme
+		;
+	skos:notation "not-started" ;
+	skos:prefLabel "Not started"@en ;
+	skos:scopeNote "Distinct from timed out, which ran past its time limit, and from failed, which ran and did not do what it is for. Recorded only when the activity was due on its target: it tells a deployment that never reached a computer from one that failed there."@en ;
+	.
+
 stonework:executionOutcomeScheme
 	a skos:ConceptScheme ;
 	dcterms:isPartOf stonework:categoryScheme ;
@@ -2596,7 +2613,7 @@ stonework:hasOutcome
 	rdfs:subPropertyOf stonework:categorizedBy ;
 	rdfs:domain stonework:CyberActivity ;
 	rdfs:range stonework:ExecutionOutcome ;
-	skos:definition "How an activity ended, as observed: succeeded, failed, timed out or interrupted."@en ;
+	skos:definition "How an activity ended, as observed: succeeded, failed, timed out, interrupted, or due and never started."@en ;
 	skos:prefLabel "hasOutcome"@en ;
 	skos:scopeNote "The observed fact, for any activity, including a raw record outside any plan, such as a failed sign-in. In a run of a Step with a stonework:outcomeVariable, that Variable's binding holds the same value. Why it ended so, as the source reports it, is stonework:outcomeDetail."@en ;
 	.

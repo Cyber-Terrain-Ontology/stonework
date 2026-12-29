@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.23.0 (core), categories 0.9.0: what an assessment calls for, and how a deployment went
+
+A vulnerability assessment can now say which vulnerability it judged and what would fix
+it, and a deployment of that fix can say it never ran, as an endpoint manager such as
+BigFix reports a patch still needed on a computer and then how sending it went.
+
+### Added
+
+- `stonework:assessesVulnerability` (VulnerabilityAssessment → Vulnerability): the vulnerability the assessed entity was judged against. Not a subproperty of `assessmentOf`: the entity is what's assessed.
+- `stonework:callsForCourseOfAction` (VulnerabilityAssessment → CourseOfAction): a course of action that would remedy what the assessment found on the entity. It says the fix applies, not that it was carried out.
+- `stonework:executionOutcomeNotStarted` (in `categories.ttl`): an activity that was due on its target and never began there, such as a deployment that expired, was cancelled, or found its target locked.
+- `AssessesVulnerabilityShape` and `CallsForCourseOfActionShape` (what each names is a Vulnerability and a CourseOfAction), and the warning `CallsForCourseOfActionAgreementShape`: an assessment calls for a course of action that mitigates none of the vulnerabilities it names.
+
+### Changed
+
+- `stonework:mitigatesVulnerability` is a subproperty of `stonework:remediates`.
+- Scope notes: `CourseOfAction` (general guidance such as an ATT&CK mitigation is a `Mitigation`, and a `CourseOfAction` too when a source types it so, as STIX does; a CACAO playbook it carries is a `Playbook`), `SecurityActuation` (a deployment to many entities is one actuation per entity, each with the deployment's `externalId`), `affectedStatusFixed` (a successful deployment `hasOutput` the assessment that shows the fix; a course of action that no longer applies is not evidence of one), `ExecutionOutcome` and `hasOutcome` (not started).
+- Docs: [assessment-links.md](docs/assessment-links.md) (proposal 34), [patch-deployments.md](docs/patch-deployments.md) (proposal 35), [bec-worked-example.md](docs/bec-worked-example.md).
+
 ## 0.22.0 (core), CVE module 0.3.0: the versions a vulnerability affects
 
 A vulnerability can now affect a span of a product's versions, as NVD states it, not only

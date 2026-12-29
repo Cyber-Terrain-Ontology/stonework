@@ -14,8 +14,8 @@
 	dcterms:description "A semantic threat ontology and research framework that serves as the ground-truth model for cyber threat intelligence in the CyberTerrain ecosystem. It provides an extensible foundation for modeling cyber threat intelligence concepts, objects, relationships, workflows, and knowledge, and aligns with established CTI framework ontologies — including STONES (STIX 2.1), ATT&CK, CAPEC, CWE, CVE, and CPE — as authoritative reference vocabularies rather than ontologies it imports and extends." ;
 	dcterms:license <https://opensource.org/licenses/MIT> ;
 	dcterms:title "STONEWORK — Semantic Threat Ontology and Research Framework"@en ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.22.0> ;
-	owl:versionInfo "0.22.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.23.0> ;
+	owl:versionInfo "0.23.0" ;
 	.
 
 stonework:AIAgent
@@ -249,7 +249,7 @@ stonework:CourseOfAction
 	rdfs:subClassOf stonework:Mitigation ;
 	skos:definition "A specific, contextualized recommended action or set of steps to prevent or respond to a threat, attack, or incident."@en ;
 	skos:prefLabel "Course of Action"@en ;
-	skos:scopeNote "More prescriptive and situational than a general Mitigation — a CourseOfAction packages guidance for a specific threat context. Corresponds to the STIX 2.1 CourseOfAction SDO. General reusable controls (e.g. ATT&CK mitigations) are modeled as Mitigation; specific incident response actions are CourseOfAction."@en ;
+	skos:scopeNote "More prescriptive and situational than a general Mitigation — a CourseOfAction packages guidance for a specific threat context. Corresponds to the STIX 2.1 CourseOfAction SDO. General reusable guidance, such as an ATT&CK mitigation, is a Mitigation; specific actions, such as an incident response step or a vendor patch for a product, are CourseOfAction. A general mitigation that a source types as a course of action, as STIX does ATT&CK's, is a CourseOfAction too, which is consistent since every CourseOfAction is a Mitigation. A CACAO playbook carried in a STIX course of action is a stonework:Playbook; the course of action that carries it is a CourseOfAction."@en ;
 	.
 
 stonework:CryptoAddress
@@ -1105,7 +1105,7 @@ stonework:SecurityActuation
 	rdfs:seeAlso <https://www.w3.org/TR/vocab-ssn/#SOSAActuation> ;
 	skos:definition "A specific cyber activity in which a deployed security mechanism changes the security state of one or more cyber entities."@en ;
 	skos:prefLabel "Security Actuation"@en ;
-	skos:scopeNote "Use stonework:madeByActuator for the deployed mechanism, stonework:appliesCountermeasure for the safeguard or procedure being carried out, and stonework:actsOn for each affected entity. Unlike a Countermeasure specification, a SecurityActuation is an occurrence and may carry execution times and produced results. Inspired by SOSA sosa:Actuation without formally importing SOSA. The baseline SHACL profile requires madeByActuator at violation severity — the acting tool's own identity is always self-asserted and known at creation time — but only warns on a missing actsOn: the tooling that performed an actuation typically knows what it acted on in source-native terms (an IP, a hostname, a process ID) before that reference resolves to a canonical CyberEntity individual, the same resolution lag as stonework:RoleAssignment's roleContext or stonework:MetricObservation's metricFor. A SecurityActuation with no actsOn yet is incomplete, not malformed."@en ;
+	skos:scopeNote "Use stonework:madeByActuator for the deployed mechanism, stonework:appliesCountermeasure for the safeguard or procedure being carried out, and stonework:actsOn for each affected entity. Unlike a Countermeasure specification, a SecurityActuation is an occurrence and may carry execution times and produced results. Inspired by SOSA sosa:Actuation without formally importing SOSA. The baseline SHACL profile requires madeByActuator at violation severity — the acting tool's own identity is always self-asserted and known at creation time — but only warns on a missing actsOn: the tooling that performed an actuation typically knows what it acted on in source-native terms (an IP, a hostname, a process ID) before that reference resolves to a canonical CyberEntity individual, the same resolution lag as stonework:RoleAssignment's roleContext or stonework:MetricObservation's metricFor. A SecurityActuation with no actsOn yet is incomplete, not malformed. A deployment to many entities whose outcomes differ, such as a patch sent to many computers, is one SecurityActuation per entity, each with the deployment's stonework:externalId; one that was due on an entity and never ran there has stonework:hasOutcome stonework:executionOutcomeNotStarted."@en ;
 	.
 
 stonework:SecurityActuator
@@ -1676,6 +1676,15 @@ stonework:assessesExploitationOf
 	skos:scopeNote "Distinct from stonework:mitigatesVulnerability, which addresses the vulnerability itself. Patching closes the way in; this course of action asks whether someone already came through it. A source that directs both, such as CISA's catalog entries that require forensic triage, gives two courses of action."@en ;
 	.
 
+stonework:assessesVulnerability
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:VulnerabilityAssessment ;
+	rdfs:range stonework:Vulnerability ;
+	skos:definition "Relates a vulnerability assessment to a Vulnerability it judges the assessed entity against."@en ;
+	skos:prefLabel "assessesVulnerability"@en ;
+	skos:scopeNote "The assessed entity, such as a host, a service or a product, is the object of stonework:assessmentOf; this property names the vulnerability it was assessed for, and stonework:hasAffectedStatus records the judgment. It is deliberately not a subproperty of stonework:assessmentOf: the vulnerability is what the entity is measured against, not what is assessed. One check can test for several vulnerabilities at once, as a scanner check or a patch's applicability test does, so an assessment may name more than one."@en ;
+	.
+
 stonework:assessmentOf
 	a owl:ObjectProperty ;
 	rdfs:domain stonework:Assessment ;
@@ -1867,6 +1876,15 @@ stonework:byteCount
 	rdfs:range xsd:nonNegativeInteger ;
 	skos:definition "The total number of bytes transmitted in the traffic flow."@en ;
 	skos:prefLabel "byteCount"@en ;
+	.
+
+stonework:callsForCourseOfAction
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:VulnerabilityAssessment ;
+	rdfs:range stonework:CourseOfAction ;
+	skos:definition "Relates a vulnerability assessment to a CourseOfAction that would remedy what it found on the assessed entity, such as the patch a management agent reports the entity still needs."@en ;
+	skos:prefLabel "callsForCourseOfAction"@en ;
+	skos:scopeNote "Says that the course of action applies to this entity, not that it has been carried out: carrying it out is a stonework:SecurityActuation that stonework:appliesCountermeasure, and whether the entity is still affected is the assessment's stonework:hasAffectedStatus. Distinct from stonework:mitigatesVulnerability, which holds of the course of action wherever it is used; an assessment that calls for a course of action against a vulnerability it names with stonework:assessesVulnerability is expected to agree with it."@en ;
 	.
 
 stonework:capecId
@@ -4249,6 +4267,7 @@ stonework:mitigatesAttackPattern
 
 stonework:mitigatesVulnerability
 	a owl:ObjectProperty ;
+	rdfs:subPropertyOf stonework:remediates ;
 	rdfs:domain stonework:CourseOfAction ;
 	rdfs:range stonework:Vulnerability ;
 	skos:definition "A CourseOfAction (patch, workaround, compensating control) addresses this Vulnerability. Distinct from stonework:mitigates (Countermeasure → AttackPattern)."@en ;
@@ -5009,6 +5028,7 @@ stonework:remediates
 	] ;
 	skos:definition "Relates an entity that addresses or corrects a Vulnerability or Weakness to the condition it remediates."@en ;
 	skos:prefLabel "remediates" ;
+	skos:scopeNote "stonework:mitigatesVulnerability, from a CourseOfAction such as a patch, is a subproperty, so a query over remediates reaches it."@en ;
 	.
 
 stonework:reportedBy
