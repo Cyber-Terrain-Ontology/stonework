@@ -13,8 +13,8 @@
 	rdfs:label "STONEWORK Categories and Roles"@en ;
 	dcterms:description "Category and Role subclasses, associated vocabulary named individuals, and category-specific object properties for the STONEWORK ontology. Kept separate to allow the core ontology to load without the full vocabulary set."@en ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.9.1> ;
-	owl:versionInfo "0.9.1" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.10.0> ;
+	owl:versionInfo "0.10.0" ;
 	.
 
 stonework:AccountType
@@ -59,6 +59,21 @@ stonework:AffectedStatus
 	skos:definition "A judgment of whether a product or version is affected by a vulnerability."@en ;
 	skos:prefLabel "Affected Status"@en ;
 	skos:scopeNote "Applied with stonework:hasAffectedStatus on a stonework:VulnerabilityAssessment. Covers the CVE record statuses affected, unaffected, and unknown, and the VEX statuses fixed and under investigation."@en ;
+	.
+
+stonework:AlertDisposition
+	a owl:Class ;
+	rdfs:subClassOf
+		stonework:Category ,
+		[
+			a owl:Restriction ;
+			owl:onProperty skos:inScheme ;
+			owl:hasValue stonework:alertDispositionScheme ;
+		]
+		;
+	skos:definition "What a triage of an Alert decided: true positive, benign, false positive, duplicate or inconclusive."@en ;
+	skos:prefLabel "Alert Disposition"@en ;
+	skos:scopeNote "Applied with stonework:hasAlertDisposition on a stonework:AlertTriage. The verdict only: whether an alert is untriaged, under review or decided comes from its triages (none, one in progress, one ended), as OCSF keeps a finding's status apart from its verdict. Escalated is not a disposition but the Alert's stonework:escalatedTo, and downgraded is a triage's own stonework:hasAlertSeverity."@en ;
 	.
 
 stonework:AuthenticationFactor
@@ -1096,6 +1111,89 @@ stonework:affectedStatusUnknown
 	skos:prefLabel "Unknown"@en ;
 	.
 
+stonework:alertDispositionBenign
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:AlertDisposition
+		;
+	skos:definition "The rule matched correctly, but the activity is expected or authorized, such as a vulnerability scanner, an administrator's work or an authorized test."@en ;
+	skos:inScheme
+		stonework:alertDispositionScheme ,
+		stonework:categoryScheme
+		;
+	skos:notation "benign" ;
+	skos:prefLabel "Benign"@en ;
+	.
+
+stonework:alertDispositionDuplicate
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:AlertDisposition
+		;
+	skos:definition "Another alert covers the same activity; the verdict is that alert's."@en ;
+	skos:inScheme
+		stonework:alertDispositionScheme ,
+		stonework:categoryScheme
+		;
+	skos:notation "duplicate" ;
+	skos:prefLabel "Duplicate"@en ;
+	.
+
+stonework:alertDispositionFalsePositive
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:AlertDisposition
+		;
+	skos:definition "The rule matched in error: the activity is not what the rule looks for."@en ;
+	skos:inScheme
+		stonework:alertDispositionScheme ,
+		stonework:categoryScheme
+		;
+	skos:notation "false-positive" ;
+	skos:prefLabel "False positive"@en ;
+	.
+
+stonework:alertDispositionInconclusive
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:AlertDisposition
+		;
+	skos:definition "The triage ended without a verdict, for lack of data. Not the same as untriaged, which is an alert with no triage."@en ;
+	skos:inScheme
+		stonework:alertDispositionScheme ,
+		stonework:categoryScheme
+		;
+	skos:notation "inconclusive" ;
+	skos:prefLabel "Inconclusive"@en ;
+	.
+
+stonework:alertDispositionScheme
+	a skos:ConceptScheme ;
+	dcterms:isPartOf stonework:categoryScheme ;
+	dcterms:title "STONEWORK Alert Disposition Scheme"@en ;
+	skos:definition "The controlled vocabulary of what a triage of an alert decided."@en ;
+	skos:prefLabel "STONEWORK Alert Disposition Scheme"@en ;
+	.
+
+stonework:alertDispositionTruePositive
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:AlertDisposition
+		;
+	skos:definition "The activity the alert reports is what the rule looks for and is malicious or unauthorized."@en ;
+	skos:inScheme
+		stonework:alertDispositionScheme ,
+		stonework:categoryScheme
+		;
+	skos:notation "true-positive" ;
+	skos:prefLabel "True positive"@en ;
+	.
+
 stonework:authenticatedWith
 	a owl:ObjectProperty ;
 	rdfs:subPropertyOf stonework:categorizedBy ;
@@ -1658,6 +1756,171 @@ stonework:currencyUSD
 	skos:notation "USD" ;
 	skos:prefLabel "US Dollar"@en ;
 	stonework:minorUnitDigits "2"^^xsd:nonNegativeInteger ;
+	.
+
+stonework:cvssSeverityCritical
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:SeverityLevel
+		;
+	skos:definition "A CVSS base score from 9.0 to 10.0."@en ;
+	skos:inScheme stonework:cvssSeverityScheme ;
+	skos:notation "CRITICAL" ;
+	skos:prefLabel "Critical"@en ;
+	.
+
+stonework:cvssSeverityCriticalMapping
+	a
+		owl:NamedIndividual ,
+		stonework:SeverityMapping
+		;
+	rdfs:label "CVSS Critical on the STONEWORK severity scale"@en ;
+	stonework:hasProvenance stonework:cvssSeveritySpecification ;
+	stonework:mappingForVersion
+		"3.0" ,
+		"3.1" ,
+		"4.0"
+		;
+	stonework:mapsLevel stonework:cvssSeverityCritical ;
+	stonework:severityLowerBound "90"^^xsd:integer ;
+	stonework:severityUpperBound "100"^^xsd:integer ;
+	.
+
+stonework:cvssSeverityHigh
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:SeverityLevel
+		;
+	skos:definition "A CVSS base score from 7.0 to 8.9."@en ;
+	skos:inScheme stonework:cvssSeverityScheme ;
+	skos:notation "HIGH" ;
+	skos:prefLabel "High"@en ;
+	.
+
+stonework:cvssSeverityHighMapping
+	a
+		owl:NamedIndividual ,
+		stonework:SeverityMapping
+		;
+	rdfs:label "CVSS High on the STONEWORK severity scale"@en ;
+	stonework:hasProvenance stonework:cvssSeveritySpecification ;
+	stonework:mappingForVersion
+		"3.0" ,
+		"3.1" ,
+		"4.0"
+		;
+	stonework:mapsLevel stonework:cvssSeverityHigh ;
+	stonework:severityLowerBound "70"^^xsd:integer ;
+	stonework:severityUpperBound "89"^^xsd:integer ;
+	.
+
+stonework:cvssSeverityLow
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:SeverityLevel
+		;
+	skos:definition "A CVSS base score from 0.1 to 3.9."@en ;
+	skos:inScheme stonework:cvssSeverityScheme ;
+	skos:notation "LOW" ;
+	skos:prefLabel "Low"@en ;
+	.
+
+stonework:cvssSeverityLowMapping
+	a
+		owl:NamedIndividual ,
+		stonework:SeverityMapping
+		;
+	rdfs:label "CVSS Low on the STONEWORK severity scale"@en ;
+	stonework:hasProvenance stonework:cvssSeveritySpecification ;
+	stonework:mappingForVersion
+		"3.0" ,
+		"3.1" ,
+		"4.0"
+		;
+	stonework:mapsLevel stonework:cvssSeverityLow ;
+	stonework:severityLowerBound "1"^^xsd:integer ;
+	stonework:severityUpperBound "39"^^xsd:integer ;
+	.
+
+stonework:cvssSeverityMedium
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:SeverityLevel
+		;
+	skos:definition "A CVSS base score from 4.0 to 6.9."@en ;
+	skos:inScheme stonework:cvssSeverityScheme ;
+	skos:notation "MEDIUM" ;
+	skos:prefLabel "Medium"@en ;
+	.
+
+stonework:cvssSeverityMediumMapping
+	a
+		owl:NamedIndividual ,
+		stonework:SeverityMapping
+		;
+	rdfs:label "CVSS Medium on the STONEWORK severity scale"@en ;
+	stonework:hasProvenance stonework:cvssSeveritySpecification ;
+	stonework:mappingForVersion
+		"3.0" ,
+		"3.1" ,
+		"4.0"
+		;
+	stonework:mapsLevel stonework:cvssSeverityMedium ;
+	stonework:severityLowerBound "40"^^xsd:integer ;
+	stonework:severityUpperBound "69"^^xsd:integer ;
+	.
+
+stonework:cvssSeverityNone
+	a
+		owl:NamedIndividual ,
+		skos:Concept ,
+		stonework:SeverityLevel
+		;
+	skos:definition "A CVSS base score of 0.0."@en ;
+	skos:inScheme stonework:cvssSeverityScheme ;
+	skos:notation "NONE" ;
+	skos:prefLabel "None"@en ;
+	.
+
+stonework:cvssSeverityNoneMapping
+	a
+		owl:NamedIndividual ,
+		stonework:SeverityMapping
+		;
+	rdfs:label "CVSS None on the STONEWORK severity scale"@en ;
+	stonework:hasProvenance stonework:cvssSeveritySpecification ;
+	stonework:mappingForVersion
+		"3.0" ,
+		"3.1" ,
+		"4.0"
+		;
+	stonework:mapsLevel stonework:cvssSeverityNone ;
+	stonework:severityLowerBound "0"^^xsd:integer ;
+	stonework:severityUpperBound "0"^^xsd:integer ;
+	.
+
+stonework:cvssSeverityScheme
+	a skos:ConceptScheme ;
+	dcterms:isPartOf stonework:categoryScheme ;
+	dcterms:source <https://www.first.org/cvss/v3.1/specification-document> ;
+	dcterms:title "CVSS Qualitative Severity Rating Scale"@en ;
+	skos:definition "CVSS's five qualitative severity ratings, as stonework:SeverityLevel individuals, each mapped to a band on STONEWORK's severity scale by a stonework:SeverityMapping."@en ;
+	skos:prefLabel "CVSS Qualitative Severity Rating Scale"@en ;
+	skos:scopeNote "The same five ratings and score ranges in CVSS 3.0, 3.1 and 4.0. A CVSS base score times ten is a point on STONEWORK's scale, and each rating's band is its score range times ten. The ratings sit beside the string stonework:cvssSeverity, which stays."@en ;
+	.
+
+stonework:cvssSeveritySpecification
+	a
+		owl:NamedIndividual ,
+		stonework:Publication
+		;
+	rdfs:label "CVSS v3.1 Specification Document, section 5: Qualitative Severity Rating Scale"@en ;
+	skos:scopeNote "The provenance of STONEWORK's CVSS severity mappings: the score ranges are FIRST's, and the bands are those ranges times ten. CVSS 4.0's specification keeps the same ranges."@en ;
+	stonework:url "https://www.first.org/cvss/v3.1/specification-document"^^xsd:anyURI ;
 	.
 
 stonework:deviationKind
@@ -2418,6 +2681,19 @@ stonework:hasAffectedStatus
 	rdfs:range stonework:AffectedStatus ;
 	skos:definition "Relates a vulnerability assessment to the applicability judgment it records."@en ;
 	skos:prefLabel "hasAffectedStatus"@en ;
+	.
+
+stonework:hasAlertDisposition
+	a
+		owl:ObjectProperty ,
+		owl:FunctionalProperty
+		;
+	rdfs:subPropertyOf stonework:categorizedBy ;
+	rdfs:domain stonework:AlertTriage ;
+	rdfs:range stonework:AlertDisposition ;
+	skos:definition "Relates an AlertTriage to what it decided."@en ;
+	skos:prefLabel "hasAlertDisposition"@en ;
+	skos:scopeNote "Functional per triage; the Alert's disposition changes through later triages, and its current one is from the triage that ended last."@en ;
 	.
 
 stonework:hasAuthenticationVerdict

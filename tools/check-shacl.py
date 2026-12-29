@@ -515,6 +515,16 @@ def main() -> int:
                 "named by a vulnerability as a range when it isn't one, was accepted",
             ),
             (
+                "shacl-invalid-alert.ttl",
+                ("hasAlertSeverity", "raisedByRule", "hasAlertDisposition"),
+                "An alert with two severities and an indicator as its rule, triaged with an outcome as its disposition, was accepted",
+            ),
+            (
+                "shacl-invalid-severity-mapping.ttl",
+                ("severityLowerBound", "severityUpperBound"),
+                "A severity mapping with an upper bound of 150, and one with its bounds reversed, was accepted",
+            ),
+            (
                 "shacl-invalid-assessment-links.ttl",
                 ("assessesVulnerability", "callsForCourseOfAction"),
                 "An assessment naming a product as its vulnerability and a host as its course of action was accepted",
@@ -540,6 +550,11 @@ def main() -> int:
             "shacl-warning-version-range.ttl",
             "core",
             "A version range that names no product should warn, not fail",
+        )
+        failures += expect_warning(
+            "shacl-warning-alert-triage-without-alert.ttl",
+            "core",
+            "A triage naming no alert should warn, not fail",
         )
         failures += expect_warning(
             "shacl-warning-deployment-succeeded-still-affected.ttl",

@@ -17,8 +17,8 @@ frameworks:ocsf
 	dcterms:source <https://github.com/ocsf/ocsf-schema/tree/1.9.0> ;
 	rdfs:seeAlso <https://schema.ocsf.io/1.9.0/> ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/frameworks/ocsf/0.1.0> ;
-	owl:versionInfo "0.1.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/frameworks/ocsf/0.2.0> ;
+	owl:versionInfo "0.2.0" ;
 	.
 
 ocsf:APIActivity
@@ -161,8 +161,10 @@ ocsf:DetectionFinding
 	a owl:Class ;
 	rdfs:subClassOf ocsf:FindingEvent ;
 	rdfs:label "Detection Finding"@en ;
+	rdfs:comment "OCSF's alert. A close match of stonework:Alert, not a subclass: OCSF findings are events here (activities), while a STONEWORK Alert is a record that is triaged, escalated and closed."@en ;
 	dcterms:identifier "2004" ;
 	rdfs:seeAlso <https://github.com/ocsf/ocsf-schema/blob/1.9.0/events/findings/detection_finding.json> ;
+	skos:closeMatch stonework:Alert ;
 	.
 
 ocsf:DeviceConfigState
