@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.23.1 (core), categories 0.9.1: a deployment's outcome agrees with what it shows
+
+Settles proposal 35's two open questions ([patch-deployments.md](docs/patch-deployments.md)).
+
+### Added
+
+- `DeploymentOutcomeAgreementShape` (a warning): an activity's outcome and the assessment it `hasOutput` disagree, in either direction. It succeeded, yet the assessment says the entity is still affected; or it failed, timed out or never started, yet the assessment says fixed.
+
+### Changed
+
+- `executionOutcomeInterrupted` scope note: a software change waiting for a restart, such as a patch pending restart, is interrupted, not an outcome of its own. Until it succeeds no assessment shows the entity fixed, and the source's own status is the `outcomeDetail`.
+
 ## 0.23.0 (core), categories 0.9.0: what an assessment calls for, and how a deployment went
 
 A vulnerability assessment can now say which vulnerability it judged and what would fix

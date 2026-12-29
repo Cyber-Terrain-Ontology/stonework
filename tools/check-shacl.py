@@ -542,6 +542,16 @@ def main() -> int:
             "A version range that names no product should warn, not fail",
         )
         failures += expect_warning(
+            "shacl-warning-deployment-succeeded-still-affected.ttl",
+            "core",
+            "A deployment that succeeded but left the entity affected should warn, not fail",
+        )
+        failures += expect_warning(
+            "shacl-warning-deployment-not-started-fixed.ttl",
+            "core",
+            "A deployment that never started but says the entity is fixed should warn, not fail",
+        )
+        failures += expect_warning(
             "shacl-warning-calls-for-course-of-action.ttl",
             "core",
             "An assessment calling for a fix that mitigates none of its vulnerabilities should warn, not fail",

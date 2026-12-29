@@ -1,6 +1,7 @@
 # Design: recording a patch deployment and how it went
 
-*Proposed 2026-12-29 as proposal 35; in the ontology since 0.23.0, with categories 0.9.0.
+*Proposed 2026-12-29 as proposal 35; in the ontology since 0.23.0, with categories 0.9.0;
+open questions settled in 0.23.1.
 Follows proposal 34 ([assessment-links.md](assessment-links.md)).*
 
 ## What exists already
@@ -89,9 +90,19 @@ ex:deploy-ws-frontdesk a stonework:SecurityActuation ;
     stonework:outcomeDetail "Expired" .
 ```
 
-## Open questions
+## Settled in 0.23.1
 
-1. A SHACL warning when a deployment that succeeded `hasOutput` an assessment that still
-   says affected?
-2. Should "Pending Restart" stay `interrupted`, or is a patch waiting for a reboot worth
-   its own outcome? Until the computer restarts it is still vulnerable.
+1. **Pending Restart stays `executionOutcomeInterrupted`.** It fits that outcome's
+   definition: the deployment paused for something more (the restart) and its success is
+   a later record. The risk is already recorded: until that success there's no "fixed"
+   assessment, so the computer's assessment still says affected. "Which computers need a
+   restart to be safe" is the interrupted deployments of a patch; `outcomeDetail` keeps the
+   source's "Pending Restart". `ExecutionOutcome` stays general, as it serves sign-ins,
+   plan steps and loads too. `interrupted`'s scope note says so.
+2. **A two-way warning, `DeploymentOutcomeAgreementShape`.** An activity that succeeded but
+   `hasOutput` an assessment saying affected, or that failed, timed out or never started
+   but `hasOutput` one saying fixed. Either one record is wrong, or the course of action
+   fixes less than it claims. Fixtures:
+   `shacl-warning-deployment-succeeded-still-affected.ttl`,
+   `shacl-warning-deployment-not-started-fixed.ttl`, and an agreeing deployment in
+   `shacl-valid.ttl`.
