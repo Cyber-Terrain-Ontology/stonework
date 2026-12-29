@@ -592,6 +592,16 @@ stonework:GeneratedFromShape
 	sh:targetSubjectsOf stonework:generatedFrom ;
 	.
 
+stonework:HasDeviceTypeShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:DeviceType ;
+		sh:message "A device's type is a DeviceType (stonework:hasDeviceType), not another vocabulary's concept."@en ;
+		sh:path stonework:hasDeviceType ;
+	] ;
+	sh:targetSubjectsOf stonework:hasDeviceType ;
+	.
+
 stonework:HasOutcomeShape
 	a sh:NodeShape ;
 	sh:property

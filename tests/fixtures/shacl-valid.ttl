@@ -491,6 +491,14 @@ example:protectedHost
 	a stonework:Host ;
 	.
 
+example:pumpController
+	a
+		stonework:Actuator ,
+		stonework:Host
+		;
+	stonework:hasDeviceType stonework:deviceTypePLC ;
+	.
+
 example:ransomwareFamily
 	a stonework:MalwareFamily ;
 	.

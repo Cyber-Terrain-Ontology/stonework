@@ -21,8 +21,8 @@
 		<https://cyberterrain.org/ns/frameworks/stix> ,
 		<https://cyberterrain.org/ns/stonework#>
 		;
-	owl:versionIRI <https://cyberterrain.org/ns/frameworks/attack/0.1.0> ;
-	owl:versionInfo "0.1.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/frameworks/attack/0.2.0> ;
+	owl:versionInfo "0.2.0" ;
 	skos:scopeNote "DRAFT 2026-10-13 for review. Parents marked OPEN in rdfs:comment are still to be decided. Consumers such as the CTI Encyclopedia gateway query without inference, so data written with an attack: property that specializes a STONEWORK property should also carry the STONEWORK property."@en ;
 	.
 
@@ -36,8 +36,9 @@ attack:Analytic
 
 attack:Asset
 	a owl:Class ;
+	rdfs:subClassOf stonework:DeviceType ;
 	rdfs:label "ATT&CK Asset"@en ;
-	rdfs:comment "A system, device or technology adversaries may target, in the ICS domain. STIX type x-mitre-asset; ATT&CK ID Axxxx. Not in the Enterprise bundle. OPEN: no general STONEWORK asset class exists yet."@en ;
+	rdfs:comment "A system, device or technology adversaries may target, in the ICS domain. STIX type x-mitre-asset; ATT&CK ID Axxxx. Not in the Enterprise bundle. A kind of device, not a device, so a stonework:DeviceType: A0003 is PLCs in general. STONEWORK's own device-type concepts cover all 18 ICS assets, each citing ATT&CK's page for its asset (rdfs:seeAlso), the URL the asset's STIX object gives, so the interpretation step links an asset to its STONEWORK concept by skos:exactMatch. An ICS technique's targets relationship to an asset is stonework:targets, which has no domain or range."@en ;
 	rdfs:seeAlso <https://mitre-attack.github.io/attack-data-model/schemas/sdo/asset.schema> ;
 	.
 
