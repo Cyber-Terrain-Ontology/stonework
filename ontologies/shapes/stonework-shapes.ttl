@@ -76,6 +76,67 @@ stonework:AffectedVersionRangeShape
 	sh:targetSubjectsOf stonework:affectedVersionRange ;
 	.
 
+stonework:AlertShape
+	a sh:NodeShape ;
+	sh:property
+		[
+			sh:class stonework:DetectionRule ;
+			sh:message "An Alert is raised by a DetectionRule."@en ;
+			sh:path stonework:raisedByRule ;
+		] ,
+		[
+			sh:class stonework:Incident ;
+			sh:message "An Alert is escalated to an Incident."@en ;
+			sh:path stonework:escalatedTo ;
+		] ,
+		[
+			sh:class stonework:Indicator ;
+			sh:message "An Alert's matched indicator is an Indicator."@en ;
+			sh:path stonework:matchedIndicator ;
+		] ,
+		[
+			sh:class stonework:SeverityLevel ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "An Alert has at most one severity level, a SeverityLevel in its sensor's scheme."@en ;
+			sh:path stonework:hasAlertSeverity ;
+		]
+		;
+	sh:targetClass stonework:Alert ;
+	.
+
+stonework:AlertTriageInputShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:message "An AlertTriage should name at least one Alert it examined (stonework:hasInput). Incomplete, not malformed: an imported triage may name an alert not yet resolved to its record."@en ;
+		sh:path stonework:hasInput ;
+		sh:qualifiedMinCount "1"^^xsd:integer ;
+		sh:qualifiedValueShape [
+			sh:class stonework:Alert ;
+		] ;
+		sh:severity sh:Warning ;
+	] ;
+	sh:targetClass stonework:AlertTriage ;
+	.
+
+stonework:AlertTriageShape
+	a sh:NodeShape ;
+	sh:property
+		[
+			sh:class stonework:AlertDisposition ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "An AlertTriage has at most one disposition, an AlertDisposition."@en ;
+			sh:path stonework:hasAlertDisposition ;
+		] ,
+		[
+			sh:class stonework:SeverityLevel ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "An AlertTriage has at most one severity level, a SeverityLevel."@en ;
+			sh:path stonework:hasAlertSeverity ;
+		]
+		;
+	sh:targetClass stonework:AlertTriage ;
+	.
+
 stonework:AssessesExploitationOfShape
 	a sh:NodeShape ;
 	sh:property [
@@ -942,6 +1003,16 @@ stonework:ObservationWindowShape
 		;
 	.
 
+stonework:ObservedEventShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:Event ;
+		sh:message "A security observation's observed event is an Event."@en ;
+		sh:path stonework:observedEvent ;
+	] ;
+	sh:targetSubjectsOf stonework:observedEvent ;
+	.
+
 stonework:ObsoletedHypothesisStatusShape
 	a sh:NodeShape ;
 	sh:property [
@@ -1219,6 +1290,39 @@ stonework:SeparatedFromShape
 		sh:path stonework:separatedFrom ;
 	] ;
 	sh:targetSubjectsOf stonework:separatedFrom ;
+	.
+
+stonework:SeverityMappingShape
+	a sh:NodeShape ;
+	sh:property
+		[
+			sh:class stonework:SeverityLevel ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "A SeverityMapping maps exactly one SeverityLevel."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:path stonework:mapsLevel ;
+		] ,
+		[
+			sh:datatype xsd:integer ;
+			sh:lessThanOrEquals stonework:severityUpperBound ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:maxInclusive "100"^^xsd:integer ;
+			sh:message "A SeverityMapping has exactly one lower bound, an integer from 0 to 100, no greater than its upper bound."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:minInclusive "0"^^xsd:integer ;
+			sh:path stonework:severityLowerBound ;
+		] ,
+		[
+			sh:datatype xsd:integer ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:maxInclusive "100"^^xsd:integer ;
+			sh:message "A SeverityMapping has exactly one upper bound, an integer from 0 to 100."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:minInclusive "0"^^xsd:integer ;
+			sh:path stonework:severityUpperBound ;
+		]
+		;
+	sh:targetClass stonework:SeverityMapping ;
 	.
 
 stonework:SightingShape

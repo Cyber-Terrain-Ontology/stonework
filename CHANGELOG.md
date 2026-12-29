@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.24.0 (core), categories 0.10.0, OCSF module 0.2.0: alerts, their triage, and one severity scale
+
+Proposal 24 (#114), as settled on 2026-12-29 ([monitoring-alerts-subscriptions-watchlists.md](docs/monitoring-alerts-subscriptions-watchlists.md)).
+
+### Added
+
+- `stonework:Alert` ⊑ `SecurityObservation`: a sensor's record that what it observed matched a detection rule, raised for a person's attention. A record of its own, not a status on an Event. With `raisedByRule` (→ DetectionRule, not functional), `matchedIndicator` (→ Indicator), `hasAlertSeverity` (→ SeverityLevel, functional) and `escalatedTo` (→ Incident).
+- `stonework:observedEvent` (SecurityObservation → Event, not functional): the Event an observation recorded, when the graph holds one.
+- `stonework:AlertTriage` ⊑ `Process`: one examination of alerts, with `hasAlertDisposition` (in `categories.ttl`, functional) and, when an alert is downgraded, the triager's own `hasAlertSeverity`. The current disposition is the one from the triage that ended last.
+- `AlertDisposition` scheme (in `categories.ttl`): true positive, benign, false positive, duplicate, inconclusive.
+- One severity scale, an integer from 0 to 100: `stonework:SeverityLevel` (a source's level, in its own scheme) and `stonework:SeverityMapping` ⊑ `QualifiedAssertion` (`mapsLevel`, `severityLowerBound`, `severityUpperBound`, `mappingForVersion`, with provenance).
+- CVSS's qualitative ratings as the first severity scheme (`stonework:cvssSeverityScheme`, in `categories.ttl`), mapped to None 0, Low 1–39, Medium 40–69, High 70–89, Critical 90–100 for CVSS 3.0, 3.1 and 4.0, citing FIRST's specification. `cvssSeverity` stays.
+- Shapes: `AlertShape`, `AlertTriageShape`, `ObservedEventShape`, `SeverityMappingShape` (bounds from 0 to 100, lower no greater than upper), and the warning `AlertTriageInputShape` (a triage naming no Alert is incomplete).
+- OCSF module 0.2.0: `ocsf:DetectionFinding` `skos:closeMatch` `stonework:Alert`.
+
+### Changed
+
+- `stonework:generatedFrom`'s domain is any `CyberActivity`, not only `Event`, as `evidencedBy`'s scope note already assumed: an imported triage is `generatedFrom` the case record it came from.
+- Scope notes: `Event` no longer lists alerts among pre-triage occurrences; `SecurityObservation` tells a plain observation from an Alert.
+
 ## 0.23.1 (core), categories 0.9.1: a deployment's outcome agrees with what it shows
 
 Settles proposal 35's two open questions ([patch-deployments.md](docs/patch-deployments.md)).
