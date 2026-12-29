@@ -398,6 +398,19 @@ example:p23-detection
 	stonework:hasStep example:p23-contain ;
 	.
 
+example:patchAssessment
+	a stonework:VulnerabilityAssessment ;
+	stonework:assessesVulnerability example:vulnerability ;
+	stonework:assessmentOf example:protectedHost ;
+	stonework:callsForCourseOfAction example:pendingPatch ;
+	stonework:hasAffectedStatus stonework:affectedStatusAffected ;
+	.
+
+example:pendingPatch
+	a stonework:CourseOfAction ;
+	stonework:mitigatesVulnerability example:vulnerability ;
+	.
+
 example:playbook
 	a stonework:Playbook ;
 	stonework:hasPlaybookType stonework:playbookTypeDetection ;

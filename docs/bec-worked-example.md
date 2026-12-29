@@ -967,3 +967,17 @@ to an indicator feed, watching its firewall. See
     with no bounds, so `stonework:affected` always means a specific version. The CVE module's
     `cve:VersionRange` and bounds align with it. See
     [affected-version-ranges.md](affected-version-ranges.md).
+
+34. **Done in 0.23.0: what an assessment is about, and what it calls for.**
+    `stonework:assessesVulnerability` names the vulnerability a `VulnerabilityAssessment`
+    judged, and `stonework:callsForCourseOfAction` the course of action that would remedy
+    it, such as a patch an endpoint manager reports still needed. A warning flags an
+    assessment whose course of action mitigates none of its vulnerabilities.
+    `mitigatesVulnerability` is now a subproperty of `remediates`. See
+    [assessment-links.md](assessment-links.md).
+
+35. **Done in 0.23.0: how a patch deployment went.** One `SecurityActuation` per computer
+    (`actsOn`, `appliesCountermeasure`, `hasOutcome`, `outcomeDetail`), and a new outcome,
+    `executionOutcomeNotStarted`, for a deployment that never ran on a computer. A
+    successful deployment `hasOutput` the assessment that shows the fix. See
+    [patch-deployments.md](patch-deployments.md).
