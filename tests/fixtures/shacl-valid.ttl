@@ -406,6 +406,22 @@ example:patchAssessment
 	stonework:hasAffectedStatus stonework:affectedStatusAffected ;
 	.
 
+example:patchDeployment
+	a stonework:SecurityActuation ;
+	stonework:actsOn example:protectedHost ;
+	stonework:appliesCountermeasure example:pendingPatch ;
+	stonework:hasOutcome stonework:executionOutcomeSucceeded ;
+	stonework:hasOutput example:patchedAssessment ;
+	stonework:madeByActuator example:edrActuator ;
+	.
+
+example:patchedAssessment
+	a stonework:VulnerabilityAssessment ;
+	stonework:assessesVulnerability example:vulnerability ;
+	stonework:assessmentOf example:protectedHost ;
+	stonework:hasAffectedStatus stonework:affectedStatusFixed ;
+	.
+
 example:pendingPatch
 	a stonework:CourseOfAction ;
 	stonework:mitigatesVulnerability example:vulnerability ;

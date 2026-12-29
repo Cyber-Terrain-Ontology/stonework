@@ -13,8 +13,8 @@
 	rdfs:label "STONEWORK Categories and Roles"@en ;
 	dcterms:description "Category and Role subclasses, associated vocabulary named individuals, and category-specific object properties for the STONEWORK ontology. Kept separate to allow the core ontology to load without the full vocabulary set."@en ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.9.0> ;
-	owl:versionInfo "0.9.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.9.1> ;
+	owl:versionInfo "0.9.1" ;
 	.
 
 stonework:AccountType
@@ -1879,6 +1879,7 @@ stonework:executionOutcomeInterrupted
 		;
 	skos:notation "interrupted" ;
 	skos:prefLabel "Interrupted"@en ;
+	skos:scopeNote "A software change waiting for a restart to take effect, such as a patch a patch manager reports as pending restart, is interrupted: it continues when the computer restarts, and its success is a later record. Until then no assessment shows the entity fixed, so it is still affected. The source's own status, such as \"Pending Restart\", is the activity's stonework:outcomeDetail."@en ;
 	.
 
 stonework:executionOutcomeNotStarted

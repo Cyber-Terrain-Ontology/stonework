@@ -979,5 +979,6 @@ to an indicator feed, watching its firewall. See
 35. **Done in 0.23.0: how a patch deployment went.** One `SecurityActuation` per computer
     (`actsOn`, `appliesCountermeasure`, `hasOutcome`, `outcomeDetail`), and a new outcome,
     `executionOutcomeNotStarted`, for a deployment that never ran on a computer. A
-    successful deployment `hasOutput` the assessment that shows the fix. See
-    [patch-deployments.md](patch-deployments.md).
+    successful deployment `hasOutput` the assessment that shows the fix. Settled in 0.23.1:
+    a patch pending restart is `interrupted`, and a warning flags a deployment whose
+    outcome and output assessment disagree. See [patch-deployments.md](patch-deployments.md).
