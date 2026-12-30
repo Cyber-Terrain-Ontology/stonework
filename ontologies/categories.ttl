@@ -13,8 +13,8 @@
 	rdfs:label "STONEWORK Categories and Roles"@en ;
 	dcterms:description "Category and Role subclasses, associated vocabulary named individuals, and category-specific object properties for the STONEWORK ontology. Kept separate to allow the core ontology to load without the full vocabulary set."@en ;
 	owl:imports <https://cyberterrain.org/ns/stonework#> ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.11.0> ;
-	owl:versionInfo "0.11.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/categories/0.11.1> ;
+	owl:versionInfo "0.11.1" ;
 	.
 
 stonework:AccountType
@@ -208,7 +208,7 @@ stonework:DeviceType
 		;
 	skos:definition "A kind of device or system, by the role it plays in an environment, such as a programmable logic controller, a human-machine interface or a data historian."@en ;
 	skos:prefLabel "Device Type"@en ;
-	skos:scopeNote "Applied with stonework:hasDeviceType to a particular device: a stonework:PhysicalArtifact (including an stonework:Actuator) or stonework:Infrastructure (including a stonework:Host). The class says what the device is, and the type says what kind: a PLC on a pump is an Actuator, usually a Host too, with the device type PLC. Covers the assets of MITRE ATT&CK for ICS (attack:Asset, a subclass), worded generally, since workstations, routers and firewalls are not only industrial; each concept's rdfs:seeAlso is ATT&CK's page for the asset. The same field OT asset inventories report as device type. Distinct from stonework:ProductType, which classifies product lines by CPE part, and from stonework:InfrastructureType, which classifies infrastructure by its role in an operation; where the two overlap, the concepts are linked by skos:closeMatch."@en ;
+	skos:scopeNote "Applied with stonework:hasDeviceType to a particular device: a stonework:PhysicalArtifact (including an stonework:Actuator) or stonework:Infrastructure (including a stonework:Host). The class says what the device is, and the type says what kind: a PLC on a pump is an Actuator, usually a Host too, with the device type PLC. Covers the assets of MITRE ATT&CK for ICS (attack:Asset, a subclass), worded generally, since workstations, routers and firewalls are not only industrial; each concept's rdfs:seeAlso is ATT&CK's page for the asset. The same field OT asset inventories report as device type. Distinct from stonework:ProductType, which classifies product lines by CPE part, and from stonework:InfrastructureType, which classifies infrastructure by its role in an operation; where the two overlap, the concepts are linked by skos:closeMatch. Under reasoning, ATT&CK's asset individuals are in this scheme too, since attack:Asset is a subclass, each linked to its STONEWORK concept by skos:exactMatch; that is intended, and a tool listing the scheme's concepts for people to choose from should show STONEWORK's own, the ones in stonework:categoryScheme."@en ;
 	.
 
 stonework:Downloader

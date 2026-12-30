@@ -342,7 +342,7 @@ stonework:DeploymentOutcomeAgreementShape
 	a sh:NodeShape ;
 	sh:severity sh:Warning ;
 	sh:sparql [
-		sh:message "The activity's outcome and the assessment it produced disagree: it succeeded, yet the assessment says the entity is still affected; or it failed, timed out or never started, yet the assessment says fixed. One of the two records is wrong, or the course of action fixes less than it claims."@en ;
+		sh:message "The activity's outcome and the assessment it produced disagree: it succeeded, yet the assessment says the entity is still affected; or it failed, timed out, never started or was interrupted (such as a patch pending restart), yet the assessment says fixed. One of the two records is wrong, or the course of action fixes less than it claims. A workaround or compensating control that succeeded rightly leaves the entity affected: then the warning can be ignored."@en ;
 		sh:select """
 			PREFIX stonework: <https://cyberterrain.org/ns/stonework#>
 			SELECT DISTINCT $this ?path ?value
@@ -352,7 +352,7 @@ stonework:DeploymentOutcomeAgreementShape
 				?value stonework:hasAffectedStatus ?status .
 				FILTER (
 					(?outcome = stonework:executionOutcomeSucceeded && ?status = stonework:affectedStatusAffected)
-					|| (?outcome IN (stonework:executionOutcomeFailed, stonework:executionOutcomeTimedOut, stonework:executionOutcomeNotStarted)
+					|| (?outcome IN (stonework:executionOutcomeFailed, stonework:executionOutcomeTimedOut, stonework:executionOutcomeNotStarted, stonework:executionOutcomeInterrupted)
 						&& ?status = stonework:affectedStatusFixed)
 				)
 				BIND (stonework:hasOutput AS ?path)
@@ -586,7 +586,7 @@ stonework:GeneratedFromShape
 	a sh:NodeShape ;
 	sh:property [
 		sh:class stonework:DigitalArtifact ;
-		sh:message "An Event is generatedFrom a DigitalArtifact: the log, traffic or message it was derived from."@en ;
+		sh:message "An activity is generatedFrom a DigitalArtifact: the log, traffic, message or case record it was derived from."@en ;
 		sh:path stonework:generatedFrom ;
 	] ;
 	sh:targetSubjectsOf stonework:generatedFrom ;

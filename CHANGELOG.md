@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.24.2 (core), categories 0.11.1, ATT&CK module 0.2.1: review fixes
+
+From the review of the release pull request (#143).
+
+### Changed
+
+- `DeploymentOutcomeAgreementShape` also warns when an interrupted deployment, such as a patch pending restart, says the entity is fixed, as 0.23.1 settled. Its message says that a workaround or compensating control that succeeded rightly leaves the entity affected, so the warning can then be ignored. New fixture: `shacl-warning-deployment-interrupted-fixed.ttl`.
+- `remediates`: reaching `mitigatesVulnerability` through it needs a reasoner; without one, as the CTI Encyclopedia is queried, ask for the path `remediates|mitigatesVulnerability`.
+- `DeviceType` and `attack:Asset`: under reasoning, ATT&CK's asset individuals are in `deviceTypeScheme` too, each linked to its STONEWORK concept by `skos:exactMatch`. That is intended; a tool listing the scheme for people to choose from should show STONEWORK's own concepts.
+- `generatedFrom` now applies to any activity, and its scope note and `GeneratedFromShape`'s message say so.
+
 ## Categories 0.11.0, core 0.24.1, ATT&CK module 0.2.0: device types
 
 Proposal 36 (#132), [device-types.md](docs/device-types.md).

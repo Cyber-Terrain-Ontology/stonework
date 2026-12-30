@@ -14,8 +14,8 @@
 	dcterms:description "A semantic threat ontology and research framework that serves as the ground-truth model for cyber threat intelligence in the CyberTerrain ecosystem. It provides an extensible foundation for modeling cyber threat intelligence concepts, objects, relationships, workflows, and knowledge, and aligns with established CTI framework ontologies — including STONES (STIX 2.1), ATT&CK, CAPEC, CWE, CVE, and CPE — as authoritative reference vocabularies rather than ontologies it imports and extends." ;
 	dcterms:license <https://opensource.org/licenses/MIT> ;
 	dcterms:title "STONEWORK — Semantic Threat Ontology and Research Framework"@en ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.24.1> ;
-	owl:versionInfo "0.24.1" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.24.2> ;
+	owl:versionInfo "0.24.2" ;
 	.
 
 stonework:AIAgent
@@ -3013,7 +3013,7 @@ stonework:generatedFrom
 	rdfs:range stonework:DigitalArtifact ;
 	skos:definition "Links an activity to the raw record from which it was derived: a log, network traffic, or another artifact such as an EmailMessage whose Received headers record its route."@en ;
 	skos:prefLabel "generatedFrom"@en ;
-	skos:scopeNote "The Event keeps this link when an analyst later assigns it to a Step (stonework:correspondsToStep), so an execution found in evidence stays traceable to the record it came from. Any activity parsed from a system's own record has it, such as a stonework:AlertTriage imported from a SIEM's or SOAR's case history. Name the record within the artifact with stonework:externalId on the Event, such as an audit-log record's identifier."@en ;
+	skos:scopeNote "The Event keeps this link when an analyst later assigns it to a Step (stonework:correspondsToStep), so an execution found in evidence stays traceable to the record it came from. Any activity parsed from a system's own record has it, such as a stonework:AlertTriage imported from a SIEM's or SOAR's case history. Name the record within the artifact with stonework:externalId on the activity, such as an audit-log record's identifier."@en ;
 	.
 
 stonework:grantedTo
@@ -5137,7 +5137,7 @@ stonework:remediates
 	] ;
 	skos:definition "Relates an entity that addresses or corrects a Vulnerability or Weakness to the condition it remediates."@en ;
 	skos:prefLabel "remediates" ;
-	skos:scopeNote "stonework:mitigatesVulnerability, from a CourseOfAction such as a patch, is a subproperty, so a query over remediates reaches it."@en ;
+	skos:scopeNote "stonework:mitigatesVulnerability, from a CourseOfAction such as a patch, is a subproperty. A reasoner reaches it through remediates; without one, as the CTI Encyclopedia is queried, ask for the path stonework:remediates|stonework:mitigatesVulnerability."@en ;
 	.
 
 stonework:reportedBy

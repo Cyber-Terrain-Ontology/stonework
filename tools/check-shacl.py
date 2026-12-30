@@ -572,6 +572,11 @@ def main() -> int:
             "A deployment that never started but says the entity is fixed should warn, not fail",
         )
         failures += expect_warning(
+            "shacl-warning-deployment-interrupted-fixed.ttl",
+            "core",
+            "A deployment pending restart (interrupted) that says the entity is fixed should warn, not fail",
+        )
+        failures += expect_warning(
             "shacl-warning-calls-for-course-of-action.ttl",
             "core",
             "An assessment calling for a fix that mitigates none of its vulnerabilities should warn, not fail",
