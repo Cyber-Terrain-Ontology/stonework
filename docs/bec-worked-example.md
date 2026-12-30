@@ -947,11 +947,12 @@ to an indicator feed, watching its firewall. See
     `stonework:hasLoadOutcome` (a new `LoadOutcome` scheme: loaded, already current,
     refused, failed). See [encyclopedia-build-record.md](encyclopedia-build-record.md).
 
-31. **Findings and custody.** A finding is a `QualifiedAssertion` subclass, kept apart from
-    the Hypothesis it bears on and the report that cites it. `Custody` records one holding
-    of an item (custodian, the item and its hash, interval, place, purpose, handling), and
-    `ChainOfCustody` is the record for one item, judged intact, broken or unverified. Not
-    written yet; waiting on the discussion of what real custody records hold.
+31. **Custody.** `Custody` (a `QualifiedAssertion`) records one holding of an item:
+    custodian, the item and its hash, interval, place, purpose (a `CustodyPurpose` scheme)
+    and handling. `ChainOfCustody` (also a `QualifiedAssertion`) is the record for one item,
+    judged intact, broken or unverified. `readFrom` links a record to the file it was read
+    from. Drafted 2026-12-30; waiting on whether it matches real custody records. See
+    [chain-of-custody.md](chain-of-custody.md).
 
 32. **Done in 0.21.0: how a vulnerability is exploited.** `stonework:TechniqueMapping` ⊑
     `QualifiedAssertion`, a source's claim that a technique is used with a vulnerability or a
@@ -989,3 +990,7 @@ to an indicator feed, watching its firewall. See
     `attack:Asset` is a subclass, since an ATT&CK asset is a kind of device; the class of a
     particular device, such as `Actuator` or `Host`, is complementary. See
     [device-types.md](device-types.md).
+
+37. **Findings.** A finding is a `QualifiedAssertion` subclass, kept apart from the
+    Hypothesis it bears on and the report that cites it (agreed with Jeff, November 2026;
+    first planned as part of proposal 31). Not written yet.
