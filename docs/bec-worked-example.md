@@ -903,12 +903,12 @@ Proposals 24 to 27 came from a monitoring scenario, not from this example: a SOC
 to an indicator feed, watching its firewall. See
 [monitoring-alerts-subscriptions-watchlists.md](monitoring-alerts-subscriptions-watchlists.md).
 
-24. **Alert.** The word every SOC uses has no term; `Event`'s scope note lists alerts among
+24. **Done in 0.24.0: Alert.** The word every SOC uses has no term; `Event`'s scope note lists alerts among
     pre-triage occurrences. Proposal: `stonework:Alert` ⊑ `SecurityObservation`, with
     `raisedByRule` (the rule that fired), `matchedIndicator`, the sensor's severity level and
     `escalatedTo` an Incident; aligned with OCSF's Detection Finding by `skos:closeMatch`.
     Triage is a dated history (`AlertTriage`, each with an `AlertDisposition`: true positive,
-    benign, false positive, duplicate), not one property on the Alert. Severity becomes one
+    benign, false positive, duplicate, inconclusive), not one property on the Alert. Severity becomes one
     STONEWORK scale from 0 to 100, with each source's levels mapped to bands on it.
 
 25. **Subscription.** `Feed` and `Publication` say where intelligence came from, not that an
@@ -967,3 +967,25 @@ to an indicator feed, watching its firewall. See
     with no bounds, so `stonework:affected` always means a specific version. The CVE module's
     `cve:VersionRange` and bounds align with it. See
     [affected-version-ranges.md](affected-version-ranges.md).
+
+34. **Done in 0.23.0: what an assessment is about, and what it calls for.**
+    `stonework:assessesVulnerability` names the vulnerability a `VulnerabilityAssessment`
+    judged, and `stonework:callsForCourseOfAction` the course of action that would remedy
+    it, such as a patch an endpoint manager reports still needed. A warning flags an
+    assessment whose course of action mitigates none of its vulnerabilities.
+    `mitigatesVulnerability` is now a subproperty of `remediates`. See
+    [assessment-links.md](assessment-links.md).
+
+35. **Done in 0.23.0: how a patch deployment went.** One `SecurityActuation` per computer
+    (`actsOn`, `appliesCountermeasure`, `hasOutcome`, `outcomeDetail`), and a new outcome,
+    `executionOutcomeNotStarted`, for a deployment that never ran on a computer. A
+    successful deployment `hasOutput` the assessment that shows the fix. Settled in 0.23.1:
+    a patch pending restart is `interrupted`, and a warning flags a deployment whose
+    outcome and output assessment disagree. See [patch-deployments.md](patch-deployments.md).
+
+36. **Done in categories 0.11.0: device types.** `stonework:DeviceType` (a category scheme)
+    and `hasDeviceType`: what kind of device or system something is, by role, with 18
+    concepts covering ATT&CK for ICS's assets (PLC, HMI, data historian and the rest).
+    `attack:Asset` is a subclass, since an ATT&CK asset is a kind of device; the class of a
+    particular device, such as `Actuator` or `Host`, is complementary. See
+    [device-types.md](device-types.md).

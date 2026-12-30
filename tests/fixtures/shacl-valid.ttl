@@ -2,6 +2,7 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix stonework: <https://cyberterrain.org/ns/stonework#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -45,6 +46,29 @@ example:address
 	stonework:ipVersion "4"^^xsd:integer ;
 	.
 
+example:alert
+	a stonework:Alert ;
+	stonework:escalatedTo example:alertIncident ;
+	stonework:hasAlertSeverity example:vendorHigh ;
+	stonework:madeBySensor example:firewallSensor ;
+	stonework:matchedIndicator example:indicator ;
+	stonework:observedEvent example:connectionEvent ;
+	stonework:raisedByRule example:blocklistRule ;
+	.
+
+example:alertIncident
+	a stonework:Incident ;
+	.
+
+example:alertTriage
+	a stonework:AlertTriage ;
+	stonework:endedAtTime "2026-10-12T08:40:00Z"^^xsd:dateTime ;
+	stonework:hasAlertDisposition stonework:alertDispositionTruePositive ;
+	stonework:hasAlertSeverity example:vendorHigh ;
+	stonework:hasInput example:alert ;
+	stonework:performedBy example:analyst ;
+	.
+
 example:analyst
 	a stonework:Person ;
 	.
@@ -59,6 +83,10 @@ example:authResult
 	stonework:authenticatedDomain example:domain ;
 	stonework:hasAuthenticationVerdict stonework:authenticationVerdictPass ;
 	stonework:hasEmailAuthenticationMethod stonework:emailAuthenticationMethodDMARC ;
+	.
+
+example:blocklistRule
+	a stonework:DetectionRule ;
 	.
 
 example:boundEntity
@@ -113,6 +141,10 @@ example:compoundHypothesis
 	stonework:hypothesisPart example:activityHypothesis ;
 	.
 
+example:connectionEvent
+	a stonework:Event ;
+	.
+
 example:deviation
 	a stonework:Deviation ;
 	stonework:deviationExecution example:stepExecution ;
@@ -160,6 +192,10 @@ example:externalAddress
 example:fadedHypothesis
 	a stonework:Hypothesis ;
 	stonework:hasHypothesisStatus stonework:hypothesisStatusRefuted ;
+	.
+
+example:firewallSensor
+	a stonework:Sensor ;
 	.
 
 example:forensicTriage
@@ -398,6 +434,35 @@ example:p23-detection
 	stonework:hasStep example:p23-contain ;
 	.
 
+example:patchAssessment
+	a stonework:VulnerabilityAssessment ;
+	stonework:assessesVulnerability example:vulnerability ;
+	stonework:assessmentOf example:protectedHost ;
+	stonework:callsForCourseOfAction example:pendingPatch ;
+	stonework:hasAffectedStatus stonework:affectedStatusAffected ;
+	.
+
+example:patchDeployment
+	a stonework:SecurityActuation ;
+	stonework:actsOn example:protectedHost ;
+	stonework:appliesCountermeasure example:pendingPatch ;
+	stonework:hasOutcome stonework:executionOutcomeSucceeded ;
+	stonework:hasOutput example:patchedAssessment ;
+	stonework:madeByActuator example:edrActuator ;
+	.
+
+example:patchedAssessment
+	a stonework:VulnerabilityAssessment ;
+	stonework:assessesVulnerability example:vulnerability ;
+	stonework:assessmentOf example:protectedHost ;
+	stonework:hasAffectedStatus stonework:affectedStatusFixed ;
+	.
+
+example:pendingPatch
+	a stonework:CourseOfAction ;
+	stonework:mitigatesVulnerability example:vulnerability ;
+	.
+
 example:playbook
 	a stonework:Playbook ;
 	stonework:hasPlaybookType stonework:playbookTypeDetection ;
@@ -424,6 +489,14 @@ example:proposedLink
 
 example:protectedHost
 	a stonework:Host ;
+	.
+
+example:pumpController
+	a
+		stonework:Actuator ,
+		stonework:Host
+		;
+	stonework:hasDeviceType stonework:deviceTypePLC ;
 	.
 
 example:ransomwareFamily
@@ -589,6 +662,28 @@ example:variableBinding
 	stonework:bindingOf example:variable ;
 	stonework:boundIn example:stepExecution ;
 	stonework:boundTo example:boundEntity ;
+	.
+
+example:vendorHigh
+	a stonework:SeverityLevel ;
+	skos:inScheme example:vendorSeverity ;
+	skos:prefLabel
+		"High"@en ,
+		"Élevée"@fr
+		;
+	.
+
+example:vendorHighMapping
+	a stonework:SeverityMapping ;
+	stonework:hasProvenance example:mappingFeed ;
+	stonework:mappingForVersion "7.4" ;
+	stonework:mapsLevel example:vendorHigh ;
+	stonework:severityLowerBound "67"^^xsd:integer ;
+	stonework:severityUpperBound "100"^^xsd:integer ;
+	.
+
+example:vendorSeverity
+	a skos:ConceptScheme ;
 	.
 
 example:versionedProduct

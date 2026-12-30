@@ -14,8 +14,8 @@
 	dcterms:description "A semantic threat ontology and research framework that serves as the ground-truth model for cyber threat intelligence in the CyberTerrain ecosystem. It provides an extensible foundation for modeling cyber threat intelligence concepts, objects, relationships, workflows, and knowledge, and aligns with established CTI framework ontologies — including STONES (STIX 2.1), ATT&CK, CAPEC, CWE, CVE, and CPE — as authoritative reference vocabularies rather than ontologies it imports and extends." ;
 	dcterms:license <https://opensource.org/licenses/MIT> ;
 	dcterms:title "STONEWORK — Semantic Threat Ontology and Research Framework"@en ;
-	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.22.0> ;
-	owl:versionInfo "0.22.0" ;
+	owl:versionIRI <https://cyberterrain.org/ns/stonework/0.24.2> ;
+	owl:versionInfo "0.24.2" ;
 	.
 
 stonework:AIAgent
@@ -54,7 +54,7 @@ stonework:Actuator
 	rdfs:subClassOf stonework:PhysicalArtifact ;
 	skos:definition "A physical device that effects a change in a physical process or plant — for example a valve, motor, relay, or servo — as distinct from a cyber security safeguard mechanism."@en ;
 	skos:prefLabel "Actuator"@en ;
-	skos:scopeNote "Use for ICS and OT field devices that act on a physical process. Distinct from stonework:SecurityActuator, which is deployed infrastructure that applies a countermeasure. A PLC or motor starter is an Actuator; an EDR agent or firewall is a SecurityActuator. An ICS device that also runs processes and participates in networks may additionally be typed as stonework:Host."@en ;
+	skos:scopeNote "Use for ICS and OT field devices that act on a physical process. Distinct from stonework:SecurityActuator, which is deployed infrastructure that applies a countermeasure. A PLC or motor starter is an Actuator; an EDR agent or firewall is a SecurityActuator. An ICS device that also runs processes and participates in networks may additionally be typed as stonework:Host. Its kind, such as PLC, safety controller or field I/O, is its stonework:hasDeviceType: the class says what the device is, the type what kind."@en ;
 	.
 
 stonework:Agent
@@ -63,6 +63,22 @@ stonework:Agent
 	skos:definition "Any entity that can act, perform actions, or be attributed responsibility in a cyber or sociotechnical context."@en ;
 	skos:prefLabel "Agent" ;
 	skos:scopeNote "Covers AI, human individuals, groups, organizations, and other actors (e.g. threat actors, vendors, government bodies). Used as the top-level superclass for identity-related objects in alignment with STIX Identity."@en ;
+	.
+
+stonework:Alert
+	a owl:Class ;
+	rdfs:subClassOf stonework:SecurityObservation ;
+	skos:definition "A Sensor's record that what it observed matched a DetectionRule, raised for a person's attention."@en ;
+	skos:prefLabel "Alert"@en ;
+	skos:scopeNote "A record in its own right, not a status on an Event: most alerts are false positives or benign, and the graph needn't hold an Event for what they saw. It inherits the sensor (stonework:madeBySensor), the observation window and the observables, and adds the rule that fired (stonework:raisedByRule), the indicator that matched (stonework:matchedIndicator), the sensor's own severity level (stonework:hasAlertSeverity), the Event it recorded when the graph holds one (stonework:observedEvent) and the Incident it became part of (stonework:escalatedTo). What triage decided is a history of stonework:AlertTriage activities, each with the Alert as stonework:hasInput: the current disposition is the one from the triage that ended last, and an Alert with none is untriaged. A triage that finds it a true positive may produce a stonework:Sighting citing it; a false positive leaves no Sighting. An Event is what happened, an Alert is a sensor saying look at this, and an Incident is a declaration that it was significant and adverse."@en ;
+	.
+
+stonework:AlertTriage
+	a owl:Class ;
+	rdfs:subClassOf stonework:Process ;
+	skos:definition "An analyst's or tool's examination of one or more Alerts, ending in a disposition."@en ;
+	skos:prefLabel "Alert Triage"@en ;
+	skos:scopeNote "stonework:hasInput names the Alerts, stonework:performedBy who decided (a person, or a tool that closed it automatically), and stonework:startedAtTime and stonework:endedAtTime when; a triage with a start and no end is in progress. stonework:hasAlertDisposition is the verdict. A stonework:hasAlertSeverity on the triage is the triager's own level, as when an alert is downgraded; the sensor's stays on the Alert. Escalation is the Alert's stonework:escalatedTo, alongside a true-positive triage. A later triage supersedes an earlier one, as a later Review does, and the earlier stays as the record of the work. As the execution of a Step (stonework:correspondsToStep, stonework:partOfExecution), the plan's checks apply to it. A triage imported from a SIEM's or SOAR's case history is stonework:generatedFrom that record."@en ;
 	.
 
 stonework:Analysis
@@ -249,7 +265,7 @@ stonework:CourseOfAction
 	rdfs:subClassOf stonework:Mitigation ;
 	skos:definition "A specific, contextualized recommended action or set of steps to prevent or respond to a threat, attack, or incident."@en ;
 	skos:prefLabel "Course of Action"@en ;
-	skos:scopeNote "More prescriptive and situational than a general Mitigation — a CourseOfAction packages guidance for a specific threat context. Corresponds to the STIX 2.1 CourseOfAction SDO. General reusable controls (e.g. ATT&CK mitigations) are modeled as Mitigation; specific incident response actions are CourseOfAction."@en ;
+	skos:scopeNote "More prescriptive and situational than a general Mitigation — a CourseOfAction packages guidance for a specific threat context. Corresponds to the STIX 2.1 CourseOfAction SDO. General reusable guidance, such as an ATT&CK mitigation, is a Mitigation; specific actions, such as an incident response step or a vendor patch for a product, are CourseOfAction. A general mitigation that a source types as a course of action, as STIX does ATT&CK's, is a CourseOfAction too, which is consistent since every CourseOfAction is a Mitigation. A CACAO playbook carried in a STIX course of action is a stonework:Playbook; the course of action that carries it is a CourseOfAction."@en ;
 	.
 
 stonework:CryptoAddress
@@ -430,7 +446,7 @@ stonework:Event
 	rdfs:subClassOf stonework:CyberActivity ;
 	skos:definition "An atomic, observable occurrence in a system, network, or environment that has potential security relevance but has not yet been assessed or declared as an Incident."@en ;
 	skos:prefLabel "Event"@en ;
-	skos:scopeNote "Represents the pre-triage state — a raw log entry, alert, or sensor observation. Distinguished from Incident by the absence of human or automated assessment declaring it significant and adverse. Useful for SIEM, log-based, and threat hunting use cases. An Event parsed from a record keeps the link to it (stonework:generatedFrom) and names who performed it (stonework:performedBy). When an analyst places it in a run (stonework:correspondsToStep, stonework:partOfExecution) it stays an Event: it is the execution of that Step without changing type, and its link to the record remains."@en ;
+	skos:scopeNote "Represents what happened, in its pre-triage state, as a raw log entry records it: a connection, a download, a login. An alert about it is a stonework:Alert, a record of its own; the alert names the Event with stonework:observedEvent when the graph holds one. Distinguished from Incident by the absence of human or automated assessment declaring it significant and adverse. Useful for SIEM, log-based, and threat hunting use cases. An Event parsed from a record keeps the link to it (stonework:generatedFrom) and names who performed it (stonework:performedBy). When an analyst places it in a run (stonework:correspondsToStep, stonework:partOfExecution) it stays an Event: it is the execution of that Step without changing type, and its link to the record remains."@en ;
 	.
 
 stonework:Feed
@@ -918,7 +934,7 @@ stonework:PhysicalArtifact
 	rdfs:subClassOf stonework:CyberEntity ;
 	skos:definition "A discrete material object relevant to cyber operations — a device, appliance, plant component, or other physical artifact that can be observed, located, or acted upon."@en ;
 	skos:prefLabel "Physical Artifact"@en ;
-	skos:scopeNote "Sibling of stonework:DigitalArtifact. Covers ICS and OT assets such as PLCs, RTUs, safety systems, and HMIs, as well as other tangible devices in a cyber-physical environment. An ICS device that runs processes and participates in networks may also be typed as stonework:Host. Distinct from stonework:Infrastructure, which groups resources used to conduct cyber operations."@en ;
+	skos:scopeNote "Sibling of stonework:DigitalArtifact. Covers ICS and OT assets such as PLCs, RTUs, safety systems, and HMIs, as well as other tangible devices in a cyber-physical environment. An ICS device that runs processes and participates in networks may also be typed as stonework:Host. Its kind, such as PLC, HMI or data historian, is its stonework:hasDeviceType. Distinct from stonework:Infrastructure, which groups resources used to conduct cyber operations."@en ;
 	.
 
 stonework:Plan
@@ -1105,7 +1121,7 @@ stonework:SecurityActuation
 	rdfs:seeAlso <https://www.w3.org/TR/vocab-ssn/#SOSAActuation> ;
 	skos:definition "A specific cyber activity in which a deployed security mechanism changes the security state of one or more cyber entities."@en ;
 	skos:prefLabel "Security Actuation"@en ;
-	skos:scopeNote "Use stonework:madeByActuator for the deployed mechanism, stonework:appliesCountermeasure for the safeguard or procedure being carried out, and stonework:actsOn for each affected entity. Unlike a Countermeasure specification, a SecurityActuation is an occurrence and may carry execution times and produced results. Inspired by SOSA sosa:Actuation without formally importing SOSA. The baseline SHACL profile requires madeByActuator at violation severity — the acting tool's own identity is always self-asserted and known at creation time — but only warns on a missing actsOn: the tooling that performed an actuation typically knows what it acted on in source-native terms (an IP, a hostname, a process ID) before that reference resolves to a canonical CyberEntity individual, the same resolution lag as stonework:RoleAssignment's roleContext or stonework:MetricObservation's metricFor. A SecurityActuation with no actsOn yet is incomplete, not malformed."@en ;
+	skos:scopeNote "Use stonework:madeByActuator for the deployed mechanism, stonework:appliesCountermeasure for the safeguard or procedure being carried out, and stonework:actsOn for each affected entity. Unlike a Countermeasure specification, a SecurityActuation is an occurrence and may carry execution times and produced results. Inspired by SOSA sosa:Actuation without formally importing SOSA. The baseline SHACL profile requires madeByActuator at violation severity — the acting tool's own identity is always self-asserted and known at creation time — but only warns on a missing actsOn: the tooling that performed an actuation typically knows what it acted on in source-native terms (an IP, a hostname, a process ID) before that reference resolves to a canonical CyberEntity individual, the same resolution lag as stonework:RoleAssignment's roleContext or stonework:MetricObservation's metricFor. A SecurityActuation with no actsOn yet is incomplete, not malformed. A deployment to many entities whose outcomes differ, such as a patch sent to many computers, is one SecurityActuation per entity, each with the deployment's stonework:externalId; one that was due on an entity and never ran there has stonework:hasOutcome stonework:executionOutcomeNotStarted."@en ;
 	.
 
 stonework:SecurityActuator
@@ -1131,7 +1147,7 @@ stonework:SecurityObservation
 	rdfs:seeAlso <https://www.w3.org/TR/vocab-ssn/#SOSAObservation> ;
 	skos:definition "A time-bounded record produced by a security sensor or automated tool capturing one or more cyber observables witnessed in a monitored environment, together with frequency metadata."@en ;
 	skos:prefLabel "Security Observation"@en ;
-	skos:scopeNote "Machine-produced intelligence: a sensor is not an analyst, but its output feeds the intelligence pipeline in the same way that SIGINT feeds human analysis. Key metadata: the time window the phenomenon was witnessed (first/last observed), how many times it was observed (number_observed), and which cyber observables were captured (hasObservable). Use stonework:madeBySensor to link to the producing stonework:Sensor. Distinct from stonework:Sighting, which records that a known CTI object (indicator, malware, threat actor) was seen; SecurityObservation is the raw sensor-layer record prior to attribution or indicator matching. Corresponds to STIX 2.1 observed-data SDO. Inspired by SOSA sosa:Observation — compatible in concept but does not formally import the SOSA ontology."@en ;
+	skos:scopeNote "Machine-produced intelligence: a sensor is not an analyst, but its output feeds the intelligence pipeline in the same way that SIGINT feeds human analysis. Key metadata: the time window the phenomenon was witnessed (first/last observed), how many times it was observed (number_observed), and which cyber observables were captured (hasObservable). Use stonework:madeBySensor to link to the producing stonework:Sensor. Distinct from stonework:Sighting, which records that a known CTI object (indicator, malware, threat actor) was seen; a plain SecurityObservation is the raw sensor-layer record prior to attribution or indicator matching, and a stonework:Alert is the observation that a rule matched, raised for triage. stonework:observedEvent names an Event the observation recorded, when the graph holds one. Corresponds to STIX 2.1 observed-data SDO. Inspired by SOSA sosa:Observation — compatible in concept but does not formally import the SOSA ontology."@en ;
 	.
 
 stonework:Sensor
@@ -1141,6 +1157,25 @@ stonework:Sensor
 	skos:definition "A deployed system, appliance, agent, or network tap that collects data about digital artifacts, network activity, or adversary behavior for detection and investigation purposes."@en ;
 	skos:prefLabel "Sensor" ;
 	skos:scopeNote "Applies DetectionRules via stonework:usesRule. May be a software agent, physical appliance, virtual instance, or network sensor. Examples: IDS/IPS, SIEM collector, endpoint agent, network tap, honeypot, vulnerability scanner. An AI-driven sensor that crosses into autonomous decision-making may be additionally typed as stonework:AIAgent. Aligns with D3FEND Sensor. Inspired by SOSA sosa:Sensor — compatible in concept but does not formally import the SOSA ontology. Produces stonework:SecurityObservation instances via stonework:madeBySensor."@en ;
+	.
+
+stonework:SeverityLevel
+	a owl:Class ;
+	rdfs:subClassOf
+		skos:Concept ,
+		stonework:CyberEntity
+		;
+	skos:definition "One level of a source's severity scale, such as an appliance vendor's High or CVSS's Critical."@en ;
+	skos:prefLabel "Severity Level"@en ;
+	skos:scopeNote "Each source's levels are individuals in a skos:ConceptScheme of their own, with skos:prefLabel in as many languages as needed. Not a stonework:Category: the levels belong to the source's scheme, not STONEWORK's. A level's place on STONEWORK's severity scale, an integer from 0 (no severity) to 100, is a band given by a stonework:SeverityMapping, not by the level itself, so a mapping can be corrected without touching the records that use the level. STONEWORK ships CVSS's levels (stonework:cvssSeverityScheme). An alert's severity (how urgent its sensor thinks it is), a vulnerability's (technical severity) and an incident's (assessed impact) are different things: they share the scale so they can be compared, and each keeps its own property."@en ;
+	.
+
+stonework:SeverityMapping
+	a owl:Class ;
+	rdfs:subClassOf stonework:QualifiedAssertion ;
+	skos:definition "A judgment that one source's severity level means a band on STONEWORK's severity scale, an integer from 0 (no severity) to 100."@en ;
+	skos:prefLabel "Severity Mapping"@en ;
+	skos:scopeNote "stonework:mapsLevel names the level, stonework:severityLowerBound and stonework:severityUpperBound the band (inclusive), and stonework:mappingForVersion the product or specification versions it holds for, since vendors change their scales. Bands are per source and need not be even. A mapping is someone's call, so stonework:hasProvenance says whose. A source that gives a number, as CVSS does, also has a point on the scale: a CVSS base score of 0.0 to 10.0, times ten."@en ;
 	.
 
 stonework:Sighting
@@ -1676,6 +1711,15 @@ stonework:assessesExploitationOf
 	skos:scopeNote "Distinct from stonework:mitigatesVulnerability, which addresses the vulnerability itself. Patching closes the way in; this course of action asks whether someone already came through it. A source that directs both, such as CISA's catalog entries that require forensic triage, gives two courses of action."@en ;
 	.
 
+stonework:assessesVulnerability
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:VulnerabilityAssessment ;
+	rdfs:range stonework:Vulnerability ;
+	skos:definition "Relates a vulnerability assessment to a Vulnerability it judges the assessed entity against."@en ;
+	skos:prefLabel "assessesVulnerability"@en ;
+	skos:scopeNote "The assessed entity, such as a host, a service or a product, is the object of stonework:assessmentOf; this property names the vulnerability it was assessed for, and stonework:hasAffectedStatus records the judgment. It is deliberately not a subproperty of stonework:assessmentOf: the vulnerability is what the entity is measured against, not what is assessed. One check can test for several vulnerabilities at once, as a scanner check or a patch's applicability test does, so an assessment may name more than one."@en ;
+	.
+
 stonework:assessmentOf
 	a owl:ObjectProperty ;
 	rdfs:domain stonework:Assessment ;
@@ -1867,6 +1911,15 @@ stonework:byteCount
 	rdfs:range xsd:nonNegativeInteger ;
 	skos:definition "The total number of bytes transmitted in the traffic flow."@en ;
 	skos:prefLabel "byteCount"@en ;
+	.
+
+stonework:callsForCourseOfAction
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:VulnerabilityAssessment ;
+	rdfs:range stonework:CourseOfAction ;
+	skos:definition "Relates a vulnerability assessment to a CourseOfAction that would remedy what it found on the assessed entity, such as the patch a management agent reports the entity still needs."@en ;
+	skos:prefLabel "callsForCourseOfAction"@en ;
+	skos:scopeNote "Says that the course of action applies to this entity, not that it has been carried out: carrying it out is a stonework:SecurityActuation that stonework:appliesCountermeasure, and whether the entity is still affected is the assessment's stonework:hasAffectedStatus. Distinct from stonework:mitigatesVulnerability, which holds of the course of action wherever it is used; an assessment that calls for a course of action against a vulnerability it names with stonework:assessesVulnerability is expected to agree with it."@en ;
 	.
 
 stonework:capecId
@@ -2732,6 +2785,15 @@ stonework:epssScore
 	skos:scopeNote "Convenience projection for a current score. Preserve dated values, source, and EPSS model version with stonework:MetricObservation and stonework:metricEpssScore."@en ;
 	.
 
+stonework:escalatedTo
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:Alert ;
+	rdfs:range stonework:Incident ;
+	skos:definition "Relates an Alert to an Incident it became part of."@en ;
+	skos:prefLabel "escalatedTo"@en ;
+	skos:scopeNote "Escalation is not a disposition: it goes alongside an stonework:AlertTriage whose disposition is true positive."@en ;
+	.
+
 stonework:evidencedBy
 	a owl:ObjectProperty ;
 	rdfs:domain [
@@ -2947,11 +3009,11 @@ stonework:generatedBy
 
 stonework:generatedFrom
 	a owl:ObjectProperty ;
-	rdfs:domain stonework:Event ;
+	rdfs:domain stonework:CyberActivity ;
 	rdfs:range stonework:DigitalArtifact ;
-	skos:definition "Links an Event to the raw record from which it was derived: a log, network traffic, or another artifact such as an EmailMessage whose Received headers record its route."@en ;
+	skos:definition "Links an activity to the raw record from which it was derived: a log, network traffic, or another artifact such as an EmailMessage whose Received headers record its route."@en ;
 	skos:prefLabel "generatedFrom"@en ;
-	skos:scopeNote "The Event keeps this link when an analyst later assigns it to a Step (stonework:correspondsToStep), so an execution found in evidence stays traceable to the record it came from. Name the record within the artifact with stonework:externalId on the Event, such as an audit-log record's identifier."@en ;
+	skos:scopeNote "The Event keeps this link when an analyst later assigns it to a Step (stonework:correspondsToStep), so an execution found in evidence stays traceable to the record it came from. Any activity parsed from a system's own record has it, such as a stonework:AlertTriage imported from a SIEM's or SOAR's case history. Name the record within the artifact with stonework:externalId on the activity, such as an audit-log record's identifier."@en ;
 	.
 
 stonework:grantedTo
@@ -3041,6 +3103,24 @@ stonework:hasAccount
 	owl:inverseOf stonework:accountOf ;
 	skos:definition "An Account (user account or financial account) held by, or beneficially attributed to, this Agent."@en ;
 	skos:prefLabel "hasAccount"@en ;
+	.
+
+stonework:hasAlertSeverity
+	a
+		owl:ObjectProperty ,
+		owl:FunctionalProperty
+		;
+	rdfs:domain [
+		a owl:Class ;
+		owl:unionOf (
+			stonework:Alert
+			stonework:AlertTriage
+		) ;
+	] ;
+	rdfs:range stonework:SeverityLevel ;
+	skos:definition "Relates an Alert to the severity level its sensor gave it, in the sensor's own scheme, or an AlertTriage to the level the triager gave it."@en ;
+	skos:prefLabel "hasAlertSeverity"@en ;
+	skos:scopeNote "On the Alert, the sensor's level; on a triage, the triager's, as when an alert is downgraded, so neither is lost. Its place on STONEWORK's 0 to 100 scale comes through a stonework:SeverityMapping of the level. Not a subproperty of stonework:categorizedBy, because a level is not a stonework:Category."@en ;
 	.
 
 stonework:hasArtifact
@@ -4060,6 +4140,26 @@ stonework:manifestsAs
 	skos:prefLabel "manifestsAs"@en ;
 	.
 
+stonework:mappingForVersion
+	a owl:DatatypeProperty ;
+	rdfs:domain stonework:SeverityMapping ;
+	rdfs:range xsd:string ;
+	skos:definition "A version of the product or specification a SeverityMapping holds for, such as an appliance's firmware release or CVSS 3.1."@en ;
+	skos:prefLabel "mappingForVersion"@en ;
+	skos:scopeNote "One value per version: vendors change their scales between versions, so a mapping says which it was made for."@en ;
+	.
+
+stonework:mapsLevel
+	a
+		owl:ObjectProperty ,
+		owl:FunctionalProperty
+		;
+	rdfs:domain stonework:SeverityMapping ;
+	rdfs:range stonework:SeverityLevel ;
+	skos:definition "Relates a SeverityMapping to the source's severity level it places on STONEWORK's scale."@en ;
+	skos:prefLabel "mapsLevel"@en ;
+	.
+
 stonework:markingRef
 	a owl:ObjectProperty ;
 	rdfs:range stonework:Markings ;
@@ -4088,6 +4188,15 @@ stonework:matchCriteria
 	skos:definition "The source's CPE 2.3 match string for this range, such as cpe:2.3:a:lighttpd:lighttpd:*:*:*:*:*:*:*:*."@en ;
 	skos:prefLabel "matchCriteria"@en ;
 	skos:scopeNote "Named after NVD's criteria field. Its version field is usually a wildcard, the bounds being given separately."@en ;
+	.
+
+stonework:matchedIndicator
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:Alert ;
+	rdfs:range stonework:Indicator ;
+	skos:definition "Relates an Alert raised by an indicator-matching rule to the Indicator that matched."@en ;
+	skos:prefLabel "matchedIndicator"@en ;
+	skos:scopeNote "The sensor's match, which triage may find wrong. That the indicator was seen is a stonework:Sighting, recorded when triage finds the alert a true positive."@en ;
 	.
 
 stonework:matchesKeyword
@@ -4249,6 +4358,7 @@ stonework:mitigatesAttackPattern
 
 stonework:mitigatesVulnerability
 	a owl:ObjectProperty ;
+	rdfs:subPropertyOf stonework:remediates ;
 	rdfs:domain stonework:CourseOfAction ;
 	rdfs:range stonework:Vulnerability ;
 	skos:definition "A CourseOfAction (patch, workaround, compensating control) addresses this Vulnerability. Distinct from stonework:mitigates (Countermeasure → AttackPattern)."@en ;
@@ -4335,6 +4445,15 @@ stonework:observedAt
 	rdfs:range xsd:dateTime ;
 	skos:definition "The date and time at which a metric observation was made or calculated."@en ;
 	skos:prefLabel "observedAt"@en ;
+	.
+
+stonework:observedEvent
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:SecurityObservation ;
+	rdfs:range stonework:Event ;
+	skos:definition "Relates a security observation to an Event it recorded, when the graph holds one, such as a firewall log entry loaded through the OCSF adapter."@en ;
+	skos:prefLabel "observedEvent"@en ;
+	skos:scopeNote "Optional: most alerts have no Event record, and the observation carries what the sensor saw. Not functional: a sensor's summary of a burst of connections records several Events."@en ;
 	.
 
 stonework:observedIn
@@ -4831,6 +4950,15 @@ stonework:purl
 	skos:prefLabel "purl"@en ;
 	.
 
+stonework:raisedByRule
+	a owl:ObjectProperty ;
+	rdfs:domain stonework:Alert ;
+	rdfs:range stonework:DetectionRule ;
+	skos:definition "Relates an Alert to a DetectionRule that fired to raise it."@en ;
+	skos:prefLabel "raisedByRule"@en ;
+	skos:scopeNote "Not functional: a tool may merge several detections into one alert. A correlated alert names the correlation rule. Distinct from stonework:triggeredBy, which links a Plan to the Event or Incident that starts it."@en ;
+	.
+
 stonework:rangeOf
 	a
 		owl:ObjectProperty ,
@@ -5009,6 +5137,7 @@ stonework:remediates
 	] ;
 	skos:definition "Relates an entity that addresses or corrects a Vulnerability or Weakness to the condition it remediates."@en ;
 	skos:prefLabel "remediates" ;
+	skos:scopeNote "stonework:mitigatesVulnerability, from a CourseOfAction such as a patch, is a subproperty. A reasoner reaches it through remediates; without one, as the CTI Encyclopedia is queried, ask for the path stonework:remediates|stonework:mitigatesVulnerability."@en ;
 	.
 
 stonework:reportedBy
@@ -5302,6 +5431,30 @@ stonework:severity
 	rdfs:range xsd:string ;
 	skos:definition "The assessed severity of the incident or event (e.g. critical, high, medium, low, informational)."@en ;
 	skos:prefLabel "severity"@en ;
+	.
+
+stonework:severityLowerBound
+	a
+		owl:DatatypeProperty ,
+		owl:FunctionalProperty
+		;
+	rdfs:domain stonework:SeverityMapping ;
+	rdfs:range xsd:integer ;
+	skos:definition "The lowest point, from 0 to 100, of the band a SeverityMapping gives a level on STONEWORK's severity scale."@en ;
+	skos:prefLabel "severityLowerBound"@en ;
+	skos:scopeNote "Inclusive. A shape checks that it is no greater than stonework:severityUpperBound."@en ;
+	.
+
+stonework:severityUpperBound
+	a
+		owl:DatatypeProperty ,
+		owl:FunctionalProperty
+		;
+	rdfs:domain stonework:SeverityMapping ;
+	rdfs:range xsd:integer ;
+	skos:definition "The highest point, from 0 to 100, of the band a SeverityMapping gives a level on STONEWORK's severity scale."@en ;
+	skos:prefLabel "severityUpperBound"@en ;
+	skos:scopeNote "Inclusive."@en ;
 	.
 
 stonework:sharesCertificate

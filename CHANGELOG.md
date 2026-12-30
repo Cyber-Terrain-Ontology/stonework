@@ -1,5 +1,83 @@
 # Changelog
 
+## 0.24.2 (core), categories 0.11.1, ATT&CK module 0.2.1: review fixes
+
+From the review of the release pull request (#143).
+
+### Changed
+
+- `DeploymentOutcomeAgreementShape` also warns when an interrupted deployment, such as a patch pending restart, says the entity is fixed, as 0.23.1 settled. Its message says that a workaround or compensating control that succeeded rightly leaves the entity affected, so the warning can then be ignored. New fixture: `shacl-warning-deployment-interrupted-fixed.ttl`.
+- `remediates`: reaching `mitigatesVulnerability` through it needs a reasoner; without one, as the CTI Encyclopedia is queried, ask for the path `remediates|mitigatesVulnerability`.
+- `DeviceType` and `attack:Asset`: under reasoning, ATT&CK's asset individuals are in `deviceTypeScheme` too, each linked to its STONEWORK concept by `skos:exactMatch`. That is intended; a tool listing the scheme for people to choose from should show STONEWORK's own concepts.
+- `generatedFrom` now applies to any activity, and its scope note and `GeneratedFromShape`'s message say so.
+
+## Categories 0.11.0, core 0.24.1, ATT&CK module 0.2.0: device types
+
+Proposal 36 (#132), [device-types.md](docs/device-types.md).
+
+### Added
+
+- `stonework:DeviceType` scheme (in `categories.ttl`): a kind of device or system, by the role it plays, with 18 concepts covering MITRE ATT&CK for ICS's assets (workstation, HMI, PLC, RTU, IED, data historian, control server, application server, data gateway, safety controller, VPN server, jump host, field I/O, router, switch, firewall, DCS controller, PAC), each citing ATT&CK's page for its asset.
+- `stonework:hasDeviceType` (Infrastructure or PhysicalArtifact → DeviceType, not functional).
+- `HasDeviceTypeShape`, and its fixtures.
+
+### Changed
+
+- ATT&CK module 0.2.0: `attack:Asset` ⊑ `stonework:DeviceType`, closing its open alignment.
+- The firewall, workstation, router and switch device types are a `skos:closeMatch` of their `InfrastructureType` counterparts.
+- Scope notes (core 0.24.1): `Actuator` and `PhysicalArtifact` say that a device's kind is its `hasDeviceType`.
+
+## 0.24.0 (core), categories 0.10.0, OCSF module 0.2.0: alerts, their triage, and one severity scale
+
+Proposal 24 (#114), as settled on 2026-12-29 ([monitoring-alerts-subscriptions-watchlists.md](docs/monitoring-alerts-subscriptions-watchlists.md)).
+
+### Added
+
+- `stonework:Alert` ⊑ `SecurityObservation`: a sensor's record that what it observed matched a detection rule, raised for a person's attention. A record of its own, not a status on an Event. With `raisedByRule` (→ DetectionRule, not functional), `matchedIndicator` (→ Indicator), `hasAlertSeverity` (→ SeverityLevel, functional) and `escalatedTo` (→ Incident).
+- `stonework:observedEvent` (SecurityObservation → Event, not functional): the Event an observation recorded, when the graph holds one.
+- `stonework:AlertTriage` ⊑ `Process`: one examination of alerts, with `hasAlertDisposition` (in `categories.ttl`, functional) and, when an alert is downgraded, the triager's own `hasAlertSeverity`. The current disposition is the one from the triage that ended last.
+- `AlertDisposition` scheme (in `categories.ttl`): true positive, benign, false positive, duplicate, inconclusive.
+- One severity scale, an integer from 0 to 100: `stonework:SeverityLevel` (a source's level, in its own scheme) and `stonework:SeverityMapping` ⊑ `QualifiedAssertion` (`mapsLevel`, `severityLowerBound`, `severityUpperBound`, `mappingForVersion`, with provenance).
+- CVSS's qualitative ratings as the first severity scheme (`stonework:cvssSeverityScheme`, in `categories.ttl`), mapped to None 0, Low 1–39, Medium 40–69, High 70–89, Critical 90–100 for CVSS 3.0, 3.1 and 4.0, citing FIRST's specification. `cvssSeverity` stays.
+- Shapes: `AlertShape`, `AlertTriageShape`, `ObservedEventShape`, `SeverityMappingShape` (bounds from 0 to 100, lower no greater than upper), and the warning `AlertTriageInputShape` (a triage naming no Alert is incomplete).
+- OCSF module 0.2.0: `ocsf:DetectionFinding` `skos:closeMatch` `stonework:Alert`.
+
+### Changed
+
+- `stonework:generatedFrom`'s domain is any `CyberActivity`, not only `Event`, as `evidencedBy`'s scope note already assumed: an imported triage is `generatedFrom` the case record it came from.
+- Scope notes: `Event` no longer lists alerts among pre-triage occurrences; `SecurityObservation` tells a plain observation from an Alert.
+
+## 0.23.1 (core), categories 0.9.1: a deployment's outcome agrees with what it shows
+
+Settles proposal 35's two open questions ([patch-deployments.md](docs/patch-deployments.md)).
+
+### Added
+
+- `DeploymentOutcomeAgreementShape` (a warning): an activity's outcome and the assessment it `hasOutput` disagree, in either direction. It succeeded, yet the assessment says the entity is still affected; or it failed, timed out or never started, yet the assessment says fixed.
+
+### Changed
+
+- `executionOutcomeInterrupted` scope note: a software change waiting for a restart, such as a patch pending restart, is interrupted, not an outcome of its own. Until it succeeds no assessment shows the entity fixed, and the source's own status is the `outcomeDetail`.
+
+## 0.23.0 (core), categories 0.9.0: what an assessment calls for, and how a deployment went
+
+A vulnerability assessment can now say which vulnerability it judged and what would fix
+it, and a deployment of that fix can say it never ran, as an endpoint manager such as
+BigFix reports a patch still needed on a computer and then how sending it went.
+
+### Added
+
+- `stonework:assessesVulnerability` (VulnerabilityAssessment → Vulnerability): the vulnerability the assessed entity was judged against. Not a subproperty of `assessmentOf`: the entity is what's assessed.
+- `stonework:callsForCourseOfAction` (VulnerabilityAssessment → CourseOfAction): a course of action that would remedy what the assessment found on the entity. It says the fix applies, not that it was carried out.
+- `stonework:executionOutcomeNotStarted` (in `categories.ttl`): an activity that was due on its target and never began there, such as a deployment that expired, was cancelled, or found its target locked.
+- `AssessesVulnerabilityShape` and `CallsForCourseOfActionShape` (what each names is a Vulnerability and a CourseOfAction), and the warning `CallsForCourseOfActionAgreementShape`: an assessment calls for a course of action that mitigates none of the vulnerabilities it names.
+
+### Changed
+
+- `stonework:mitigatesVulnerability` is a subproperty of `stonework:remediates`.
+- Scope notes: `CourseOfAction` (general guidance such as an ATT&CK mitigation is a `Mitigation`, and a `CourseOfAction` too when a source types it so, as STIX does; a CACAO playbook it carries is a `Playbook`), `SecurityActuation` (a deployment to many entities is one actuation per entity, each with the deployment's `externalId`), `affectedStatusFixed` (a successful deployment `hasOutput` the assessment that shows the fix; a course of action that no longer applies is not evidence of one), `ExecutionOutcome` and `hasOutcome` (not started).
+- Docs: [assessment-links.md](docs/assessment-links.md) (proposal 34), [patch-deployments.md](docs/patch-deployments.md) (proposal 35), [bec-worked-example.md](docs/bec-worked-example.md).
+
 ## 0.22.0 (core), CVE module 0.3.0: the versions a vulnerability affects
 
 A vulnerability can now affect a span of a product's versions, as NVD states it, not only

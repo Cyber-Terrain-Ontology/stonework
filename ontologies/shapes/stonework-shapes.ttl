@@ -76,6 +76,67 @@ stonework:AffectedVersionRangeShape
 	sh:targetSubjectsOf stonework:affectedVersionRange ;
 	.
 
+stonework:AlertShape
+	a sh:NodeShape ;
+	sh:property
+		[
+			sh:class stonework:DetectionRule ;
+			sh:message "An Alert is raised by a DetectionRule."@en ;
+			sh:path stonework:raisedByRule ;
+		] ,
+		[
+			sh:class stonework:Incident ;
+			sh:message "An Alert is escalated to an Incident."@en ;
+			sh:path stonework:escalatedTo ;
+		] ,
+		[
+			sh:class stonework:Indicator ;
+			sh:message "An Alert's matched indicator is an Indicator."@en ;
+			sh:path stonework:matchedIndicator ;
+		] ,
+		[
+			sh:class stonework:SeverityLevel ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "An Alert has at most one severity level, a SeverityLevel in its sensor's scheme."@en ;
+			sh:path stonework:hasAlertSeverity ;
+		]
+		;
+	sh:targetClass stonework:Alert ;
+	.
+
+stonework:AlertTriageInputShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:message "An AlertTriage should name at least one Alert it examined (stonework:hasInput). Incomplete, not malformed: an imported triage may name an alert not yet resolved to its record."@en ;
+		sh:path stonework:hasInput ;
+		sh:qualifiedMinCount "1"^^xsd:integer ;
+		sh:qualifiedValueShape [
+			sh:class stonework:Alert ;
+		] ;
+		sh:severity sh:Warning ;
+	] ;
+	sh:targetClass stonework:AlertTriage ;
+	.
+
+stonework:AlertTriageShape
+	a sh:NodeShape ;
+	sh:property
+		[
+			sh:class stonework:AlertDisposition ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "An AlertTriage has at most one disposition, an AlertDisposition."@en ;
+			sh:path stonework:hasAlertDisposition ;
+		] ,
+		[
+			sh:class stonework:SeverityLevel ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "An AlertTriage has at most one severity level, a SeverityLevel."@en ;
+			sh:path stonework:hasAlertSeverity ;
+		]
+		;
+	sh:targetClass stonework:AlertTriage ;
+	.
+
 stonework:AssessesExploitationOfShape
 	a sh:NodeShape ;
 	sh:property [
@@ -84,6 +145,16 @@ stonework:AssessesExploitationOfShape
 		sh:path stonework:assessesExploitationOf ;
 	] ;
 	sh:targetSubjectsOf stonework:assessesExploitationOf ;
+	.
+
+stonework:AssessesVulnerabilityShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:Vulnerability ;
+		sh:message "A vulnerability assessment assesses a Vulnerability."@en ;
+		sh:path stonework:assessesVulnerability ;
+	] ;
+	sh:targetSubjectsOf stonework:assessesVulnerability ;
 	.
 
 stonework:AuthenticatedWithShape
@@ -128,6 +199,39 @@ stonework:BomEntryShape
 		sh:path stonework:installationOf ;
 	] ;
 	sh:targetClass stonework:BomEntry ;
+	.
+
+stonework:CallsForCourseOfActionAgreementShape
+	a sh:NodeShape ;
+	sh:severity sh:Warning ;
+	sh:sparql [
+		sh:message "The assessment calls for a course of action that mitigates none of the vulnerabilities it names. Either the assessment's vulnerabilities or the course of action's are wrong, or one of them is incomplete."@en ;
+		sh:select """
+			PREFIX stonework: <https://cyberterrain.org/ns/stonework#>
+			SELECT DISTINCT $this ?path ?value
+			WHERE {
+				$this stonework:callsForCourseOfAction ?value .
+				$this stonework:assessesVulnerability ?named .
+				?value stonework:mitigatesVulnerability ?mitigated .
+				FILTER NOT EXISTS {
+					$this stonework:assessesVulnerability ?v .
+					?value stonework:mitigatesVulnerability ?v .
+				}
+				BIND (stonework:callsForCourseOfAction AS ?path)
+			}
+			""" ;
+	] ;
+	sh:targetSubjectsOf stonework:callsForCourseOfAction ;
+	.
+
+stonework:CallsForCourseOfActionShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:CourseOfAction ;
+		sh:message "A vulnerability assessment calls for a CourseOfAction."@en ;
+		sh:path stonework:callsForCourseOfAction ;
+	] ;
+	sh:targetSubjectsOf stonework:callsForCourseOfAction ;
 	.
 
 stonework:CertificateValidityShape
@@ -232,6 +336,30 @@ stonework:DefaultTransitionShape
 		sh:path stonework:defaultTransition ;
 	] ;
 	sh:targetSubjectsOf stonework:defaultTransition ;
+	.
+
+stonework:DeploymentOutcomeAgreementShape
+	a sh:NodeShape ;
+	sh:severity sh:Warning ;
+	sh:sparql [
+		sh:message "The activity's outcome and the assessment it produced disagree: it succeeded, yet the assessment says the entity is still affected; or it failed, timed out, never started or was interrupted (such as a patch pending restart), yet the assessment says fixed. One of the two records is wrong, or the course of action fixes less than it claims. A workaround or compensating control that succeeded rightly leaves the entity affected: then the warning can be ignored."@en ;
+		sh:select """
+			PREFIX stonework: <https://cyberterrain.org/ns/stonework#>
+			SELECT DISTINCT $this ?path ?value
+			WHERE {
+				$this stonework:hasOutcome ?outcome ;
+					stonework:hasOutput ?value .
+				?value stonework:hasAffectedStatus ?status .
+				FILTER (
+					(?outcome = stonework:executionOutcomeSucceeded && ?status = stonework:affectedStatusAffected)
+					|| (?outcome IN (stonework:executionOutcomeFailed, stonework:executionOutcomeTimedOut, stonework:executionOutcomeNotStarted, stonework:executionOutcomeInterrupted)
+						&& ?status = stonework:affectedStatusFixed)
+				)
+				BIND (stonework:hasOutput AS ?path)
+			}
+			""" ;
+	] ;
+	sh:targetSubjectsOf stonework:hasOutput ;
 	.
 
 stonework:DeviationShape
@@ -458,10 +586,20 @@ stonework:GeneratedFromShape
 	a sh:NodeShape ;
 	sh:property [
 		sh:class stonework:DigitalArtifact ;
-		sh:message "An Event is generatedFrom a DigitalArtifact: the log, traffic or message it was derived from."@en ;
+		sh:message "An activity is generatedFrom a DigitalArtifact: the log, traffic, message or case record it was derived from."@en ;
 		sh:path stonework:generatedFrom ;
 	] ;
 	sh:targetSubjectsOf stonework:generatedFrom ;
+	.
+
+stonework:HasDeviceTypeShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:DeviceType ;
+		sh:message "A device's type is a DeviceType (stonework:hasDeviceType), not another vocabulary's concept."@en ;
+		sh:path stonework:hasDeviceType ;
+	] ;
+	sh:targetSubjectsOf stonework:hasDeviceType ;
 	.
 
 stonework:HasOutcomeShape
@@ -875,6 +1013,16 @@ stonework:ObservationWindowShape
 		;
 	.
 
+stonework:ObservedEventShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:class stonework:Event ;
+		sh:message "A security observation's observed event is an Event."@en ;
+		sh:path stonework:observedEvent ;
+	] ;
+	sh:targetSubjectsOf stonework:observedEvent ;
+	.
+
 stonework:ObsoletedHypothesisStatusShape
 	a sh:NodeShape ;
 	sh:property [
@@ -1152,6 +1300,39 @@ stonework:SeparatedFromShape
 		sh:path stonework:separatedFrom ;
 	] ;
 	sh:targetSubjectsOf stonework:separatedFrom ;
+	.
+
+stonework:SeverityMappingShape
+	a sh:NodeShape ;
+	sh:property
+		[
+			sh:class stonework:SeverityLevel ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:message "A SeverityMapping maps exactly one SeverityLevel."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:path stonework:mapsLevel ;
+		] ,
+		[
+			sh:datatype xsd:integer ;
+			sh:lessThanOrEquals stonework:severityUpperBound ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:maxInclusive "100"^^xsd:integer ;
+			sh:message "A SeverityMapping has exactly one lower bound, an integer from 0 to 100, no greater than its upper bound."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:minInclusive "0"^^xsd:integer ;
+			sh:path stonework:severityLowerBound ;
+		] ,
+		[
+			sh:datatype xsd:integer ;
+			sh:maxCount "1"^^xsd:integer ;
+			sh:maxInclusive "100"^^xsd:integer ;
+			sh:message "A SeverityMapping has exactly one upper bound, an integer from 0 to 100."@en ;
+			sh:minCount "1"^^xsd:integer ;
+			sh:minInclusive "0"^^xsd:integer ;
+			sh:path stonework:severityUpperBound ;
+		]
+		;
+	sh:targetClass stonework:SeverityMapping ;
 	.
 
 stonework:SightingShape

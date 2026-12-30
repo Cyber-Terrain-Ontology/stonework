@@ -1,7 +1,9 @@
 # Design: alerts, subscriptions and watchlists
 
 *Proposed 2026-11-07; revised 2026-11-15 after review (#114, #117). Proposals 24 to 27 in
-[bec-worked-example.md](bec-worked-example.md#gaps-as-proposals). Not in the ontology yet.*
+[bec-worked-example.md](bec-worked-example.md#gaps-as-proposals). Proposal 24 (Alert,
+triage, severity) is in the ontology since 0.24.0, with its questions settled 2026-12-29;
+25 to 27 are not yet.*
 
 ## The gap
 
@@ -83,8 +85,10 @@ Alert, ending in a disposition.*
 | `correspondsToStep`, `partOfExecution` | existing | The triage Step of the detection plan, and the run it belongs to. |
 
 **`AlertDisposition`** scheme: *true positive* (the activity is malicious), *benign* (the rule
-matched correctly, but the activity is expected: a scanner, an admin), *false positive* (the
-rule matched in error), *duplicate* (another alert covers it).
+matched correctly, but the activity is expected: a scanner, an admin, an authorized test),
+*false positive* (the rule matched in error), *duplicate* (another alert covers it),
+*inconclusive* (the triage ended without a verdict, for lack of data; not the same as
+untriaged).
 
 An alert with no triage is untriaged. Its current disposition is the one from the triage that
 ended last; earlier triages stay as the record of the work, as later Reviews supersede earlier
@@ -316,47 +320,44 @@ ex:map-fwvendor-high
 
 ## Questions for discussion
 
-1. **OCSF:** `skos:closeMatch` between `ocsf:DetectionFinding` and `stonework:Alert`, or should
-   Alert be an Event after all?
-2. **`raisedByRule`:** functional (one rule per alert), or several, for alerts that tools merge?
-3. ~~**Severity:** keep the string, or a category scheme now?~~ Settled (#114): one 0–100
-   STONEWORK scale, each source's levels as individuals mapped to bands. See
-   [Severity](#severity).
-4. **Disposition values:** are the four enough? OCSF separates a finding's status (new, in
-   progress, resolved) from its verdict. Here the status comes from the triages (none,
-   one in progress, one ended), and the scheme holds only the verdict.
-5. ~~**`escalatedTo`:** or an existing property for an incident's parts?~~ Settled:
-   `escalatedTo` (Alert → Incident). `hasEvent`'s range is `Event`, so using it would make
-   the alert an Event, which this proposal rejects.
-6. **Downgrading:** a triage that changes an alert's severity. Record the analyst's level on
-   the triage (`hasAlertSeverity` widened to AlertTriage), leaving the sensor's on the Alert?
-7. **A triage's source:** `hasProvenance` applies to IntelligenceProducts and
-   QualifiedAssertions, not activities. Widen it to AlertTriage, for triages imported from a
-   SIEM's or SOAR's case history, or is the run's provenance enough?
-8. **The existing strings:** replace `stonework:severity`, `cvssSeverity` and CAPEC's
-   `typicalSeverity` with level properties in this release, or keep them as strings and
-   replace them in a later one? Replacing them changes what the Encyclopedia's nightly
-   loader writes for every CVE.
+Proposal 24's questions were settled on 2026-12-29 and are in 0.24.0:
 
-   **Proposed answer: add, don't replace.** CVSS stays in full: each `CvssMetric`'s base
-   score, vector, version and base severity, the vector's parts as `cvss:` terms, and the
-   shortcuts on the Vulnerability (`cvssBaseScore`, `cvssVector`, `cvssSeverity`). CVSS
-   is the industry's common language for vulnerability severity, and the vector says
-   things a level can't (network or local, user interaction). The severity scale doesn't
-   replace it: CVSS becomes the first scheme, its five levels mapped to bands on the
-   scale. So the level property is added beside the string, which stays. Queries that use
-   `cvssSeverity` keep working, and the nightly's change is an addition, not a rewrite.
-   The strings are deprecated later, if ever, once the tools that read them use the
-   levels. The same holds for `stonework:severity` and CAPEC's `typicalSeverity`.
-9. **`observedEvent`:** its domain is SecurityObservation, so a plain observation can name
-   its Event too, not only an Alert. Is that right, and should it be functional, or can one
-   observation record several Events (a sensor's summary of a burst of connections)? Ryan's
-   view: several, not functional.
+1. **OCSF:** `skos:closeMatch` between `ocsf:DetectionFinding` and `stonework:Alert`, in the
+   OCSF module (0.2.0). An alert is triaged, escalated and closed, which is how a record
+   behaves, so it isn't an Event.
+2. **`raisedByRule`:** not functional. EDR and SIEM tools merge several detections into one
+   alert, and a functional property would make a merged alert contradict itself. A
+   correlated alert names its correlation rule.
+3. **Severity:** one 0–100 STONEWORK scale, each source's levels as individuals mapped to
+   bands (#114). See [Severity](#severity).
+4. **Disposition values:** five, adding *inconclusive* (OCSF's "insufficient data"). The
+   status still comes from the triages and the scheme holds only the verdict; an authorized
+   test is benign.
+5. **`escalatedTo`:** Alert → Incident. `hasEvent`'s range is `Event`, so using it would make
+   the alert an Event.
+6. **Downgrading:** `hasAlertSeverity` is on the Alert (the sensor's level) and on the
+   AlertTriage (the triager's), so neither is lost.
+7. **A triage's source:** `stonework:generatedFrom`, widened from Event to any
+   `CyberActivity`, rather than `hasProvenance`. An imported triage is `generatedFrom` the
+   SIEM's or SOAR's case record, which is what `evidencedBy`'s scope note already said of
+   any activity parsed from a system's own record.
+8. **The existing strings:** added beside, not replaced. CVSS is the first scheme shipped
+   (`stonework:cvssSeverityScheme`, its five ratings mapped to None 0, Low 1–39, Medium
+   40–69, High 70–89 and Critical 90–100, for CVSS 3.0, 3.1 and 4.0), and
+   `stonework:cvssSeverity` stays. A level property for vulnerabilities, and the
+   Encyclopedia's nightly writing it, come later; so do level properties for incidents and
+   CAPEC.
+9. **`observedEvent`:** on any SecurityObservation, and not functional: a sensor's summary of
+   a burst of connections records several Events.
+
+Proposals 25 to 27 keep their own issues (#115, #116, #117).
 
 ## Release
 
-A minor core version with categories (the `AlertDisposition` scheme, the CVSS severity scheme
-and its bands), with shapes for the new functional properties and the band bounds, fixtures,
-and a worked example: a week of a SOC's firewall alerts against a CISA advisory's
-indicators, with one indicator loaded late, one kept past its expiry, and one alert closed
-and reopened.
+Proposal 24 shipped in 0.24.0, with categories 0.10.0 (the `AlertDisposition` scheme, and
+the CVSS severity scheme and its bands), the OCSF module 0.2.0, shapes for the new
+functional properties and the band bounds, and fixtures.
+
+Still to come, with proposals 25 to 27, which it needs: a worked example of a week of a
+SOC's firewall alerts against a CISA advisory's indicators, with one indicator loaded late,
+one kept past its expiry, and one alert closed and reopened.
