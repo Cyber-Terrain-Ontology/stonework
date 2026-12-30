@@ -44,6 +44,9 @@ already means more in STONEWORK: `affectsAsset` covers data assets too.
   STONEWORK concept cites ATT&CK's page for its asset (`rdfs:seeAlso`), the URL the asset's
   STIX object gives, so the interpretation step can link an asset to its concept by
   `skos:exactMatch`.
+  Under reasoning, the ATT&CK assets are then in `deviceTypeScheme` too (0.11.1 says so).
+  That is intended: data typed with an ATT&CK asset passes the device-type check. A tool
+  listing the scheme for people to choose from should show STONEWORK's own concepts.
 - `stonework:InfrastructureType` (from STIX's vocabulary) overlaps on three:
   `deviceTypeFirewall` and `deviceTypeWorkstation` are a `skos:closeMatch` of their
   infrastructure types, and `deviceTypeRouter` and `deviceTypeSwitch` of

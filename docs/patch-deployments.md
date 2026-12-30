@@ -92,7 +92,7 @@ ex:deploy-ws-frontdesk a stonework:SecurityActuation ;
 
 ## Settled in 0.23.1
 
-1. **Pending Restart stays `executionOutcomeInterrupted`.** It fits that outcome's
+1. **Pending Restart stays `executionOutcomeInterrupted`.** (Since 0.24.2 the warning also flags an interrupted deployment whose assessment says fixed, and its message says a successful workaround or compensating control rightly leaves the entity affected.) It fits that outcome's
    definition: the deployment paused for something more (the restart) and its success is
    a later record. The risk is already recorded: until that success there's no "fixed"
    assessment, so the computer's assessment still says affected. "Which computers need a
